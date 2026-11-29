@@ -10,6 +10,7 @@ import {
   type Lead,
 } from "@/lib/store";
 import { asNonEmptyString, isValidEmail, normalizeEmail } from "@/lib/validate";
+import { drawDateText, entriesCloseText } from "@/lib/giveaway-round";
 
 /**
  * The SitesInc Website Giveaway (/giveaway).
@@ -36,10 +37,13 @@ export const GIVEAWAY_SOURCE = "giveaway-2026";
 
 export const GIVEAWAY_NAME = "The SitesInc Website Giveaway";
 
-/** Entries close the night before the draw (Thanksgiving), Pacific time. */
-export const ENTRIES_CLOSE_TEXT = "Thursday, November 26, 2026 at 11:59 p.m. Pacific";
-/** Winner drawn Black Friday, Pacific time. */
-export const DRAW_DATE_TEXT = "Friday, November 27, 2026";
+/**
+ * Round dates are computed, never hardcoded (lib/giveaway-round): the
+ * giveaway never ends, drawings run every 2 weeks, and these texts
+ * always name the next drawing. Resolved per request on the server.
+ */
+export const ENTRIES_CLOSE_TEXT = entriesCloseText();
+export const DRAW_DATE_TEXT = drawDateText();
 
 /** The website build at the center of the grand prize, in cents ($1,995). */
 export const WEBSITE_BUILD_VALUE_CENTS = 199_500;

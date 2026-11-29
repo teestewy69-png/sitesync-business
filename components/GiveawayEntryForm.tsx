@@ -4,6 +4,7 @@ import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { trackLead } from "@/lib/analytics";
+import { drawDateText } from "@/lib/giveaway-round";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -66,7 +67,7 @@ export default function GiveawayEntryForm() {
         <p className="mt-2 text-sm text-slate-300">
           {warning
             ? "Your entry is saved. The confirmation email could not send just yet — the winner is notified by email after the draw, so keep an eye on your inbox."
-            : "Your confirmation is on its way to your inbox. The winner is drawn Friday, November 27, 2026 and notified by email."}
+            : `Your confirmation is on its way to your inbox. The winner is drawn ${drawDateText()} and notified by email.`}
         </p>
         <p className="mt-3 text-xs text-slate-400">
           Your free starter checklist is in the confirmation email too.

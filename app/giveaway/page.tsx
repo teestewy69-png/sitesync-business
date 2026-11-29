@@ -19,8 +19,7 @@ import { OG_IMAGE } from "@/lib/og-image";
 import { LOCATIONS_ORIGIN } from "@/lib/locations";
 
 const title = "Win a $1,995 Website for $200 | The SitesInc Website Giveaway";
-const description =
-  "No website yet? Enter free for a chance to get a full SitesInc website build (regularly $1,995) for just $200, plus a monthly newsletter for 6 months and two ebooks. No purchase necessary to enter. Winner drawn Friday, November 27, 2026.";
+const description = `No website yet? Enter free for a chance to get a full SitesInc website build (regularly $1,995) for just $200, plus a monthly newsletter for 6 months and two ebooks. No purchase necessary to enter. Winner drawn ${DRAW_DATE_TEXT}.`;
 
 export const metadata: Metadata = {
   title,
@@ -29,6 +28,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: { title, description, url: `${LOCATIONS_ORIGIN}/giveaway`, images: [OG_IMAGE] },
 };
+
+/** The round dates on this page are computed per request — never prerendered. */
+export const dynamic = "force-dynamic";
 
 export default function GiveawayPage() {
   const guides = prizeGuides();
