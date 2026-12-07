@@ -7,13 +7,7 @@ import { clientKey, rateLimit } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * Giveaway entry: POST { name, email, businessName, businessKind? } from
- * /giveaway. Saves one entry per email (source "giveaway-2026") in the CRM
- * store and emails the entry confirmation. The core flow lives in
- * lib/giveaway.ts; this wrapper only parses the body, drops honeypot
- * submissions, and rate-limits.
- */
+/** Email-only giveaway entry. Saves one entry per address and sends confirmation. */
 async function readBody(req: NextRequest): Promise<Record<string, unknown>> {
   const type = req.headers.get("content-type") || "";
   if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
@@ -36,11 +30,10 @@ export async function POST(req: NextRequest) {
 
     const body = await readBody(req);
     if (asNonEmptyString(body?.company_website, 80)) {
-      // Honeypot filled: pretend success, save nothing.
       return NextResponse.json({ ok: true });
     }
 
-    const result = await handleGiveawayEntry(body, req.nextUrl?.origin);
+    const result = await handleGiveawayEntry(body);
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {
     console.error(
