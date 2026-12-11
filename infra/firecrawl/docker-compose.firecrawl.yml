@@ -1,0 +1,29 @@
+# Firecrawl Local — factory crawling service
+# Pinned: firecrawl-local 0.1.1 (crates.io). Strictly local: FIRECRAWL_CLOUD=off,
+# so nothing is handed to Firecrawl Cloud.
+# Port published on 127.0.0.1 only. Binding 0.0.0.0 inside the container
+# requires a token (Firecrawl Local rule): set FIRECRAWL_LOCAL_TOKEN in
+# infra/firecrawl/.env (never commit it) and set the SAME value as
+# FIRECRAWL_API_KEY in the factory env so the client sends it as Bearer.
+# Simpler on Tony's own machine: skip Docker, run the binary directly
+# (docs/firecrawl-local.md) — then no token is needed on loopback.
+services:
+  firecrawl-local:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sitesinc/firecrawl-local:0.1.1
+    container_name: sitesinc-firecrawl-local
+    restart: unless-stopped
+    environment:
+      FIRECRAWL_CLOUD: "off"
+      FIRECRAWL_LOCAL_TOKEN: "${FIRECRAWL_LOCAL_TOKEN:?set FIRECRAWL_LOCAL_TOKEN in infra/firecrawl/.env}"
+    command: ["serve", "--host", "0.0.0.0", "--token", "${FIRECRAWL_LOCAL_TOKEN}"]
+    ports:
+      - "127.0.0.1:3002:3002"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3002/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

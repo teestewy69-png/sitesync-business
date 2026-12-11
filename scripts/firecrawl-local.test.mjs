@@ -9,6 +9,7 @@ const {
   scrapeWithFirecrawlLocal,
   mapWithFirecrawlLocal,
   createFactoryCrawlFetch,
+  firecrawlLocalHealth,
   resetFirecrawlCooldownForTests,
 } = await import("../lib/crawl/firecrawl-local.ts");
 
@@ -22,9 +23,16 @@ function jsonResponse(status, payload, headers = {}) {
   };
 }
 
-test("config defaults to disabled, localhost:3002, no key", () => {
+test("config: URL set enables by default, explicit disable wins", () => {
   const cfg = firecrawlLocalConfig({});
   assert.equal(cfg.enabled, false);
+  // Tony: Firecrawl Local handles all crawling — setting the URL is enough.
+  assert.equal(firecrawlLocalConfig({ FIRECRAWL_LOCAL_URL: "http://localhost:3002" }).enabled, true);
+  assert.equal(firecrawlLocalConfig({ FIRECRAWL_API_URL: "http://localhost:3002" }).enabled, true);
+  assert.equal(
+    firecrawlLocalConfig({ FIRECRAWL_LOCAL_URL: "http://localhost:3002", FIRECRAWL_LOCAL_ENABLED: "false" }).enabled,
+    false
+  );
   assert.equal(cfg.baseUrl, "http://localhost:3002");
   assert.equal(cfg.apiKey, "");
   const on = firecrawlLocalConfig({
@@ -158,4 +166,36 @@ test("factoryCrawlFetch: disabled uses fallback; failure falls back and cools do
   await enabled("https://example.com/contact");
   assert.equal(serviceCalls, 2);
   resetFirecrawlCooldownForTests();
+});
+
+test("text resources return raw markdown, not HTML-wrapped robots.txt", async () => {
+  const fetchImpl = async () =>
+    jsonResponse(200, {
+      success: true,
+      data: {
+        html: "<html><body><pre>User-agent: *</pre></body></html>",
+        markdown: "User-agent: *\nDisallow: /app\n",
+        metadata: { statusCode: 200, contentType: "text/plain" },
+      },
+    });
+  const res = await scrapeWithFirecrawlLocal("https://example.com/robots.txt", { config: ENABLED, fetchImpl });
+  assert.equal(res.ok, true);
+  assert.match(res.body, /^User-agent:/);
+});
+
+test("health probe: configured/reachable, never throws", async () => {
+  assert.deepEqual(await firecrawlLocalHealth({ config: { ...ENABLED, enabled: false } }), {
+    configured: false,
+    reachable: false,
+  });
+  const up = async () => ({ status: 200 });
+  assert.deepEqual(await firecrawlLocalHealth({ config: ENABLED, fetchImpl: up }), {
+    configured: true,
+    reachable: true,
+  });
+  const down = async () => { throw new Error("ECONNREFUSED"); };
+  assert.deepEqual(await firecrawlLocalHealth({ config: ENABLED, fetchImpl: down }), {
+    configured: true,
+    reachable: false,
+  });
 });

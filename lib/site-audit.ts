@@ -1,4 +1,5 @@
 import { lookup } from "node:dns/promises";
+import { factoryCrawlFetch } from "@/lib/crawl/firecrawl-local";
 import { isIP } from "node:net";
 
 /**
@@ -31,7 +32,6 @@ export type AuditFailure = { ok: false; error: string };
 
 const MAX_BYTES = 1_500_000;
 const TIMEOUT_MS = 9000;
-const MAX_REDIRECTS = 4;
 
 /** True for loopback, private, link-local, CGNAT, multicast and other non-public addresses. */
 export function isPrivateAddress(addr: string): boolean {
@@ -84,62 +84,26 @@ async function assertPublicHost(host: string): Promise<void> {
   }
 }
 
-async function readCapped(res: Response): Promise<string> {
-  const reader = res.body?.getReader();
-  if (!reader) return "";
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_BYTES) {
-      chunks.push(value.slice(0, value.byteLength - (total - MAX_BYTES)));
-      await reader.cancel().catch(() => undefined);
-      break;
-    }
-    chunks.push(value);
-  }
-  return new TextDecoder("utf-8", { fatal: false }).decode(Buffer.concat(chunks));
-}
-
 type Fetched = { html: string; finalUrl: URL; ms: number; bytes: number; status: number; httpStartRedirectedToHttps: boolean | null };
 
 async function fetchPage(start: URL): Promise<Fetched> {
-  let url = start;
+  // All crawling through Firecrawl Local first (fallback: SSRF-guarded
+  // safeFetchText, logged). Public-host check stays as a first gate.
+  await assertPublicHost(start.hostname);
   const began = Date.now();
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-    await assertPublicHost(url.hostname);
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
-    let res: Response;
-    try {
-      res = await fetch(url, {
-        redirect: "manual",
-        signal: ctrl.signal,
-        headers: { "user-agent": "SitesincAuditBot/1.0 (+https://sitesinc.co/free-website-audit)", accept: "text/html,application/xhtml+xml" },
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-      url = new URL(res.headers.get("location") as string, url);
-      if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("The site redirected somewhere we can't check.");
-      continue;
-    }
-    const ctype = res.headers.get("content-type") || "";
-    if (!/html|xml/i.test(ctype) && ctype) throw new Error("That address did not return a web page.");
-    const html = await readCapped(res);
-    return {
-      html,
-      finalUrl: url,
-      ms: Date.now() - began,
-      bytes: Buffer.byteLength(html),
-      status: res.status,
-      httpStartRedirectedToHttps: start.protocol === "http:" ? url.protocol === "https:" : null,
-    };
-  }
-  throw new Error("The site redirected too many times.");
+  const res = await factoryCrawlFetch(start.toString(), { timeoutMs: TIMEOUT_MS, maxBytes: MAX_BYTES });
+  if (!res.body && !res.ok) throw new Error(res.error || "The site did not answer.");
+  const ctype = res.contentType || "";
+  if (ctype && !/html|xml/i.test(ctype)) throw new Error("That address did not return a web page.");
+  const finalUrl = new URL(res.finalUrl || start.toString());
+  return {
+    html: res.body,
+    finalUrl,
+    ms: Date.now() - began,
+    bytes: res.bytes,
+    status: res.status,
+    httpStartRedirectedToHttps: start.protocol === "http:" ? finalUrl.protocol === "https:" : null,
+  };
 }
 
 function attr(tag: string, name: string): string | null {

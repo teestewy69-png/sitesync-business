@@ -5,6 +5,7 @@ import { gscConfigured } from "./search-console";
 import { newId, storeWritable } from "@/lib/store";
 import { PRODUCTION_ORIGIN } from "./pipeline";
 import { crawlSiteForSeo } from "./seo-crawler";
+import { factoryCrawlFetch } from "@/lib/crawl/firecrawl-local";
 import type {
   BaselineSnapshot,
   BrokenLink,
@@ -102,36 +103,10 @@ function sameOrigin(origin: string, href: string): boolean {
 async function fetchText(
   url: string
 ): Promise<{ ok: boolean; status: number; body: string; ttfbMs: number; bytes: number; error: string }> {
-  const started = Date.now();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_MS);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      redirect: "follow",
-      headers: { "user-agent": "SitesincFactoryBaseline/1.0" },
-    });
-    const body = await res.text();
-    return {
-      ok: res.ok,
-      status: res.status,
-      body,
-      ttfbMs: Date.now() - started,
-      bytes: Buffer.byteLength(body),
-      error: res.ok ? "" : `HTTP ${res.status}`,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      status: 0,
-      body: "",
-      ttfbMs: Date.now() - started,
-      bytes: 0,
-      error: err instanceof Error ? err.message : "Fetch failed",
-    };
-  } finally {
-    clearTimeout(timer);
-  }
+  // All crawling goes through Firecrawl Local first (fallback logged in
+  // lib/crawl/firecrawl-local.ts). No raw fetch of target sites here.
+  const res = await factoryCrawlFetch(url, { timeoutMs: FETCH_MS, maxBytes: 3_000_000 });
+  return { ok: res.ok, status: res.status, body: res.body, ttfbMs: res.ttfbMs, bytes: res.bytes, error: res.error };
 }
 
 export function parsePage(origin: string, pathName: string, fetched: Awaited<ReturnType<typeof fetchText>>): PageAudit {
@@ -195,29 +170,8 @@ function sitemapUrls(xml: string): string[] {
 }
 
 async function probeLink(href: string): Promise<{ status: number | null; error: string }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    let res = await fetch(href, {
-      method: "HEAD",
-      signal: controller.signal,
-      redirect: "follow",
-      headers: { "user-agent": "SitesincFactoryBaseline/1.0" },
-    });
-    if (res.status === 405 || res.status === 501) {
-      res = await fetch(href, {
-        method: "GET",
-        signal: controller.signal,
-        redirect: "follow",
-        headers: { "user-agent": "SitesincFactoryBaseline/1.0" },
-      });
-    }
-    return { status: res.status, error: res.ok ? "" : `HTTP ${res.status}` };
-  } catch (err) {
-    return { status: null, error: err instanceof Error ? err.message : "Failed" };
-  } finally {
-    clearTimeout(timer);
-  }
+  const res = await factoryCrawlFetch(href, { timeoutMs: 5_000, maxBytes: 32_768 });
+  return { status: res.status || null, error: res.ok ? "" : res.error || `HTTP ${res.status}` };
 }
 
 async function intakeHealth(origin: string): Promise<BaselineSnapshot["intakeFormHealth"]> {

@@ -7,6 +7,7 @@ import { siteflowHealth } from "@/lib/siteflow/summary";
 import { isStripeConfigured } from "@/lib/stripe-checkout";
 import { isStagingEnv } from "@/lib/site-env";
 import { ensureBlobsFromRequest, storeInfo, storeWritable } from "@/lib/store";
+import { firecrawlLocalHealth } from "@/lib/crawl/firecrawl-local";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export async function GET(req: NextRequest) {
   const siteflow = siteflowEnabled()
     ? { status: "enabled" as const, ...(await siteflowHealth()) }
     : { status: "paused" as const, note: SITEFLOW_PAUSED_LABEL };
+  const firecrawl = await firecrawlLocalHealth();
   const ok = writable && factoryStore.ok && (workspace === "ok" || workspace === "not_initialized");
   return NextResponse.json(
     {
@@ -43,6 +45,7 @@ export async function GET(req: NextRequest) {
       workspace,
       siteflow,
       factory: "sitesinc-growth-case-study",
+      firecrawl,
       ...(isStagingEnv() ? { siteEnv: "staging" as const } : {}),
     },
     { status: ok ? 200 : 503 }

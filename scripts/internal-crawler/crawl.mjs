@@ -64,6 +64,31 @@ const args = parseArgs(process.argv);
 const BASE = new URL(args.base);
 const TIMEOUT_MS = 10_000;
 const UA = "SitesIncInternalCrawler/1.0 (+pre-publish QA gate; raw HTML, no JS)";
+// Firecrawl Local handles all crawling: when FIRECRAWL_LOCAL_URL is set (and
+// not explicitly disabled), pages are scraped through it first; raw fetch is
+// only the logged fallback when the service is down. See docs/firecrawl-local.md.
+const FIRECRAWL_URL = (process.env.FIRECRAWL_LOCAL_URL || process.env.FIRECRAWL_API_URL || "").replace(/\/+$/, "");
+const FIRECRAWL_ON = Boolean(FIRECRAWL_URL) && !["false","0","no","off"].includes((process.env.FIRECRAWL_LOCAL_ENABLED||"").toLowerCase());
+let firecrawlDown = false;
+async function fetchViaFirecrawl(url, wantBody) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS + 5000);
+  try {
+    const res = await fetch(`${FIRECRAWL_URL}/v2/scrape`, {
+      method: "POST", signal: ctrl.signal,
+      headers: { "content-type": "application/json", ...(process.env.FIRECRAWL_API_KEY ? { authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}` } : {}) },
+      body: JSON.stringify({ url, formats: ["html", "markdown"], onlyMainContent: false, timeout: TIMEOUT_MS }),
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json || json.success !== true) throw new Error(`Firecrawl Local HTTP ${res.status}`);
+    const data = json.data || {}; const meta = data.metadata || {};
+    const isText = /\.(txt|xml)$/i.test(new URL(url).pathname);
+    const text = isText && data.markdown && !data.markdown.trimStart().startsWith("<") ? data.markdown : data.html || null;
+    if (wantBody && !text) throw new Error("Firecrawl Local returned no HTML");
+    return { ok: true, status: meta.statusCode ?? res.status, finalUrl: meta.url || url,
+      contentType: meta.contentType || "text/html", xRobotsTag: "", text: wantBody ? text : null };
+  } finally { clearTimeout(timer); }
+}
 
 // Core commerce pages the 2026-11-25 audit added by hand because they are
 // core pages that may be absent from the sitemap. A seed that returns
@@ -136,6 +161,13 @@ function isBulkLocation(p, inSitemap) {
 // ---------------------------------------------------------------------------
 
 async function fetchRaw(url, { wantBody }) {
+  if (FIRECRAWL_ON && !firecrawlDown) {
+    try { return await fetchViaFirecrawl(url, wantBody); }
+    catch (err) {
+      firecrawlDown = true;
+      console.error(`[firecrawl-local] fallback to raw fetch: ${err.message}`);
+    }
+  }
   let lastError = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     const ctrl = new AbortController();
