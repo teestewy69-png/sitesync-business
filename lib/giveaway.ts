@@ -1,4 +1,5 @@
 import { getNotifyEmail, isMailConfigured, sendMail } from "@/lib/mail";
+import { notificationFailureFields } from "@/lib/integrations";
 import {
   appendLead,
   findLeadByEmail,
@@ -84,9 +85,7 @@ export async function handleGiveawayEntry(
     console.error("Giveaway email error:", err);
   }
 
-  await updateLead(lead.id, {
-    notificationState: mailed.sent ? "sent" : isMailConfigured() ? "failed" : "not_configured",
-  });
+  await updateLead(lead.id, notificationFailureFields(mailed.sent, isMailConfigured()));
 
   if (!mailed.sent) {
     return {

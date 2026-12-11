@@ -1,6 +1,7 @@
 import { deepAuditUrl, type DeepAuditResult, type DeepFinding } from "@/lib/deep-audit";
 import { getNotifyEmail, isMailConfigured, sendMail } from "@/lib/mail";
 import { findLeadById, storeInfo, updateLead } from "@/lib/store";
+import { notificationFailureFields } from "@/lib/integrations";
 
 /**
  * Free website audit by email (founder ruling 2026-11-23): the audit is NOT
@@ -206,13 +207,7 @@ export async function sendAuditEmail(leadId: string): Promise<void> {
   }
 
   try {
-    await updateLead(lead.id, {
-      notificationState: mailed.sent
-        ? "sent"
-        : mailConfigured
-          ? "failed"
-          : "not_configured",
-    });
+    await updateLead(lead.id, notificationFailureFields(mailed.sent, mailConfigured));
   } catch (err) {
     console.error(
       "Audit notification-state update failed:",

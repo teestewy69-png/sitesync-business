@@ -1,6 +1,7 @@
 import { getNotifyEmail, isMailConfigured, sendMail } from "@/lib/mail";
 import { findLeadById, storeInfo, updateLead } from "@/lib/store";
 import { GUIDE_DOWNLOAD_PATH, GUIDE_PATH, GUIDE_TITLE } from "@/lib/lead-guide";
+import { notificationFailureFields } from "@/lib/integrations";
 
 const CHECKLIST_TEXT = `Hey!
 
@@ -83,13 +84,7 @@ export async function sendSubscribeEmails(leadId: string): Promise<void> {
     console.error("Subscribe email error:", err);
   }
   try {
-    await updateLead(lead.id, {
-      notificationState: mailed.sent
-        ? "sent"
-        : mailConfigured
-          ? "failed"
-          : "not_configured",
-    });
+    await updateLead(lead.id, notificationFailureFields(mailed.sent, mailConfigured));
   } catch (err) {
     console.error(
       "Subscribe notification-state update failed:",

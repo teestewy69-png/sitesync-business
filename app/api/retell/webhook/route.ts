@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getNotifyEmail, sendMail } from "@/lib/mail";
+import { getNotifyEmail, isMailConfigured, sendMail } from "@/lib/mail";
+import { notificationFailureFields } from "@/lib/integrations";
 import { getRetellConfig, verifyRetellSignature } from "@/lib/retell";
 import { appendLead, ensureBlobsFromRequest, findLeadById, stableId, updateLead } from "@/lib/store";
 
@@ -45,7 +46,11 @@ export async function POST(req: NextRequest) {
   const config = getRetellConfig();
   if (!config) {
     return NextResponse.json(
-      { ok: false, error: "Retell is not configured on this site." },
+      {
+        ok: false,
+        error: "Retell is not configured on this site.",
+        missing: ["RETELL_API_KEY"],
+      },
       { status: 503 }
     );
   }
@@ -128,9 +133,10 @@ export async function POST(req: NextRequest) {
     } catch (err) {
       console.error("Retell notification email error:", err);
     }
-    await updateLead(lead.id, {
-      notificationState: mailed.sent ? "sent" : "failed",
-    }).catch(() => null);
+    await updateLead(
+      lead.id,
+      notificationFailureFields(mailed.sent, isMailConfigured())
+    ).catch(() => null);
 
     return NextResponse.json({ ok: true, id: lead.id });
   } catch (err) {
