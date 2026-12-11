@@ -29,13 +29,15 @@ export const metadata: Metadata = {
   title: seo.title,
   description: seo.description,
   metadataBase: new URL(seo.url),
-  alternates: {
-    canonical: seo.url,
-  },
+  // No canonical here either: a root canonical is inherited by every page
+  // without its own, pointing them all at the homepage. Each public page
+  // declares its self-referencing canonical.
+  // No title/description/url here on purpose: root metadata is inherited by
+  // every page that does not override it, so homepage values here made every
+  // non-home page serve the homepage OG/Twitter card. Each page declares its
+  // own title/description (homepage included, in app/page.tsx); the root only
+  // carries the shared card type, site name, locale and image.
   openGraph: {
-    title: seo.og.title,
-    description: seo.og.description,
-    url: seo.url,
     siteName: seo.siteName,
     type: "website",
     locale: seo.locale,
@@ -43,8 +45,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: seo.twitter.title,
-    description: seo.twitter.description,
     images: [seo.image],
   },
   // Declared here (favicon lives in public/, not app/) so client previews can replace both icons.

@@ -1,5 +1,6 @@
 import { getNotifyEmail, isMailConfigured, sendMail } from "@/lib/mail";
 import { findLeadById, storeInfo, updateLead } from "@/lib/store";
+import { GUIDE_DOWNLOAD_PATH, GUIDE_PATH, GUIDE_TITLE } from "@/lib/lead-guide";
 
 const CHECKLIST_TEXT = `Hey!
 
@@ -61,17 +62,22 @@ export async function sendSubscribeEmails(leadId: string): Promise<void> {
   const mailConfigured = isMailConfigured();
   const storeBackend = storeInfo().backend;
 
+  // Guide signups share /api/subscribe; their details carry the marker the
+  // form sets. They get the guide, not the build-request checklist.
+  const isGuide = (lead.details || "").startsWith("Free guide request");
   let mailed = { sent: false };
   try {
     mailed = await sendMail({
       to: lead.email,
-      subject: "Your SitesInc website request",
-      text: CHECKLIST_TEXT,
+      subject: isGuide ? `Your free guide: ${GUIDE_TITLE}` : "Your SitesInc website request",
+      text: isGuide
+        ? `Hey!\n\nHere is the guide you asked for: "${GUIDE_TITLE}".\n\nRead it here: https://sitesinc.co${GUIDE_PATH}\nDownload the text version: https://sitesinc.co${GUIDE_DOWNLOAD_PATH}\n\nQuestions? Just reply to this email.\n\nsave@sitesinc.co`
+        : CHECKLIST_TEXT,
     });
     await sendMail({
       to: notifyEmail,
-      subject: `New website request: ${lead.id}`,
-      text: `New website request\n\nName: ${lead.name}\nEmail: ${lead.email}\nLead ID: ${lead.id}\nProject ID: ${lead.projectId || "not linked"}\nMonitoring interest: ${lead.monitoringInterest ? "yes" : "no"}\nStore: ${storeBackend}\nSent ${lead.createdAt}\nSMTP configured: ${mailConfigured ? "yes" : "no"}`,
+      subject: isGuide ? `New free guide request: ${lead.id}` : `New website request: ${lead.id}`,
+      text: `${isGuide ? "New free guide request" : "New website request"}\n\nName: ${lead.name}\nEmail: ${lead.email}\nLead ID: ${lead.id}\nProject ID: ${lead.projectId || "not linked"}\nMonitoring interest: ${lead.monitoringInterest ? "yes" : "no"}\nStore: ${storeBackend}\nSent ${lead.createdAt}\nSMTP configured: ${mailConfigured ? "yes" : "no"}`,
     });
   } catch (err) {
     console.error("Subscribe email error:", err);

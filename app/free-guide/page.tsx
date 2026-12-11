@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: GUIDE_PATH },
   openGraph: { title: TITLE, description: DESCRIPTION, url: GUIDE_PATH, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
 };
 
 const BREADCRUMB_JSONLD = {

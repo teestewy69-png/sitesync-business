@@ -1,30 +1,18 @@
-/**
- * Markets that stay index,follow on /locations/<slug>.
- * Edit this array to keep or drop cities. Every other city page stays live
- * (200, crawlable, linked from /locations) with robots noindex,follow and
- * is omitted from sitemap.xml. Do not add those slugs to robots.txt.
- */
-export const INDEXABLE_LOCATION_SLUGS = [
-  "anaheim-ca",
-  "chino-ca",
-  "corona-ca",
-  "costa-mesa-ca",
-  "fontana-ca",
-  "garden-grove-ca",
-  "huntington-beach-ca",
-  "irvine-ca",
-  "long-beach-ca",
-  "los-angeles-ca",
-  "newport-beach-ca",
-  "ontario-ca",
-  "orange-ca",
-  "pomona-ca",
-  "rancho-cucamonga-ca",
-  "riverside-ca",
-  "san-bernardino-ca",
-  "san-diego-ca",
-  "santa-ana-ca",
-  "upland-ca",
-] as const;
+import { LOCATION_SLUGS } from "@/data/location-slugs";
 
-export type IndexableLocationSlug = (typeof INDEXABLE_LOCATION_SLUGS)[number];
+/**
+ * All 500 city pages are index,follow and listed in sitemap.xml.
+ *
+ * Tony decided 2026-12-10: "The 500 city campaign stays with a 500 city
+ * launch visible to G and indexed." That overrides the earlier 20-city
+ * SoCal keep-list, under which the other 480 pages were noindex,follow
+ * and omitted from the sitemap. The keep-list file remains the single
+ * gate: isIndexableLocation(), locationRobots(), and the sitemap all
+ * read it, so narrowing the launch again is a one-file change here.
+ *
+ * Index-eligible is not indexed: whether Google indexes each page is
+ * Google's call and is only provable in Search Console.
+ */
+export const INDEXABLE_LOCATION_SLUGS: readonly string[] = LOCATION_SLUGS;
+
+export type IndexableLocationSlug = string;

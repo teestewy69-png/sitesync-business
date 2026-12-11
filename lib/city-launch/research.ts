@@ -1,5 +1,6 @@
 import { readDoc, writeDoc } from "@/lib/persistence";
 import { safeFetchText, type SafeFetchResult } from "@/lib/siteflow/safe-fetch";
+import { factoryCrawlFetch } from "@/lib/crawl/firecrawl-local";
 import { visibleText } from "@/lib/siteflow/generators/seo-audit";
 
 /**
@@ -11,7 +12,8 @@ import { visibleText } from "@/lib/siteflow/generators/seo-audit";
  * operator-supplied — a human was expected to research and paste notes in by hand, so in
  * practice it sat empty and the writers wrote blind from Census numbers alone.
  *
- * This agent fills the slot the way Firecrawl would: crawl/scrape real sources per city and
+ * This agent fills the slot by crawling/scraping real sources per city (official-site
+ * scrape via Firecrawl Local when enabled, safeFetch fallback) and
  * extract sourced notes.
  *   1. Wikipedia's plain-text extract for "<City>, <State>" — lede plus the sections that carry
  *      local substance (history, geography, neighborhoods, landmarks, economy, education…).
@@ -151,7 +153,11 @@ function firstPage(json: Record<string, unknown> | null): Record<string, unknown
 /** Gather a fresh brief for one city. Returns null when no usable source answers. Never throws. */
 export async function gatherCityResearch(
   city: ResearchCity,
-  fetcher: ResearchFetcher = safeFetchText
+  fetcher: ResearchFetcher = safeFetchText,
+  // Page scrapes (the official city site) go through Firecrawl Local when
+  // enabled; the Wikipedia API stays on safeFetchText — it is JSON, and a
+  // rendered scrape would mangle it. Tests inject one stub for both.
+  pageFetcher: ResearchFetcher = fetcher === safeFetchText ? factoryCrawlFetch : fetcher
 ): Promise<CityResearchBrief | null> {
   try {
     const title = `${city.name}, ${city.stateName}`;
@@ -178,7 +184,7 @@ export async function gatherCityResearch(
       const siteMatch = /\|\s*website\s*=\s*(?:\{\{\s*(?:URL|url)\s*\|\s*)?(https?:\/\/[^\s|}]+)/i.exec(wikitext);
       if (siteMatch) {
         const siteUrl = siteMatch[1].replace(/\/$/, "");
-        const home = await fetcher(siteUrl, { timeoutMs: 8_000, maxBytes: 1_000_000 });
+        const home = await pageFetcher(siteUrl, { timeoutMs: 8_000, maxBytes: 1_000_000 });
         if (home.ok && home.body) {
           const titleText = /<title[^>]*>([^<]+)<\/title>/i.exec(home.body)?.[1]?.trim() || "";
           // The meta description is the city's own one-line summary; raw page text is mostly

@@ -6,7 +6,8 @@
  * with a private, unguarded fetch (no SSRF protection, no byte cap, 8s hard timeout) and
  * extracted with regexes whose word counts included nav/footer boilerplate. This crawler:
  *
- *   - fetches through safeFetchText (SSRF-guarded, redirect-validated, byte-capped),
+ *   - fetches through factoryCrawlFetch (Firecrawl Local when enabled, else
+ *     safeFetchText: SSRF-guarded, redirect-validated, byte-capped),
  *   - discovers pages the same way the factory always has (seeds + sitemap.xml + internal
  *     links, robots.txt disallows honored, per-group caps) via crawl-discovery,
  *   - extracts a clean PageAudit record PLUS the page's main text with boilerplate
@@ -17,7 +18,8 @@
  * mainText field is stripped before a page enters a snapshot). Page-level failures are
  * recorded, never thrown; only an unsafe/invalid origin throws.
  */
-import { assertSafeUrl, safeFetchText, type SafeFetchResult } from "@/lib/siteflow/safe-fetch";
+import { assertSafeUrl, type SafeFetchResult } from "@/lib/siteflow/safe-fetch";
+import { factoryCrawlFetch } from "@/lib/crawl/firecrawl-local";
 import { crawlablePath, enqueue, newDiscovery, robotsDisallows } from "./crawl-discovery";
 import type { PageAudit } from "./types";
 
@@ -39,8 +41,10 @@ export const SEO_CRAWL_DEFAULT_MAX_PAGES = 30;
 export const SEO_CRAWL_DEFAULT_BUDGET_MS = 60_000;
 const MAIN_TEXT_CAP = 4000;
 
+// Firecrawl Local when enabled (FIRECRAWL_LOCAL_ENABLED=true), safeFetchText
+// otherwise or on any local-service failure — see lib/crawl/firecrawl-local.ts.
 const defaultFetcher: SeoCrawlFetcher = (url) =>
-  safeFetchText(url, { timeoutMs: 15_000, maxBytes: 3_000_000 });
+  factoryCrawlFetch(url, { timeoutMs: 15_000, maxBytes: 3_000_000 });
 
 function decodeEntities(text: string): string {
   return text

@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     url: "/cookie-policy",
     images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", title: "Cookie Policy | SitesInc Small Business Websites", description: "How SitesInc (sitesinc.co) uses essential, functional, and analytics cookies and how you can manage your browser preferences.", images: [OG_IMAGE] },
 };
 
 export default function CookiePolicyPage() {

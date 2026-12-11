@@ -23,6 +23,18 @@ export const metadata: Metadata = {
   // 2026-11-25: the homepage shipped with no canonical of its own).
   // Host convention sitewide is the apex in content.seo.url / sitemap.
   alternates: { canonical: "/" },
+  openGraph: {
+    title: content.seo.og.title,
+    description: content.seo.og.description,
+    url: content.seo.url,
+    images: [{ url: content.seo.image }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: content.seo.twitter.title,
+    description: content.seo.twitter.description,
+    images: [content.seo.image],
+  },
 };
 
 const DesignShowcase = dynamic(() => import("@/components/DesignShowcase"), {

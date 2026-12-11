@@ -14,19 +14,30 @@ export type RepoPublishedHubSlug = (typeof REPO_PUBLISHED_HUB_SLUGS)[number];
 
 export const REPO_PUBLISHED_AT = "2026-11-06T00:00:00.000Z";
 
+// FAQPage schema source. Every question/answer here must match the visible
+// FAQ text on the page word-for-word (hubs: "Cost FAQ" in the draft body;
+// packages: "Website package questions" in the packages draft body).
 export const PAGE_FAQS: Record<string, ServiceFaq[]> = {
   "inland-empire-small-business-website-design": [
     {
       "question": "How much does a small business website cost with SitesInc?",
-      "answer": "$1,995 flat for the build: $997.50 to start and $997.50 at launch."
+      "answer": "$1,995 flat for the build. You pay $997.50 to start and $997.50 at launch."
     },
     {
       "question": "Are there monthly fees?",
-      "answer": "Only if you choose them. Monitoring is optional at $129/month."
+      "answer": "Only if you choose them. Monitoring is optional at $129/month. You still pay your own domain and hosting, which stay in your name."
+    },
+    {
+      "question": "Why not just get a $199 website?",
+      "answer": "Some of those are fine for getting started. Read the fine print: many add a monthly fee that never ends, cap you at a few pages, or keep ownership. Do the math over three years before you decide."
     },
     {
       "question": "Who owns the website?",
       "answer": "You do. No lock-in."
+    },
+    {
+      "question": "What if I need changes before launch?",
+      "answer": "That's what the review step is for. You see it before it goes live, and you pay the second half at launch."
     },
     {
       "question": "Do you help with Google Business Profile?",
@@ -40,15 +51,23 @@ export const PAGE_FAQS: Record<string, ServiceFaq[]> = {
   "affordable-small-business-website-1995": [
     {
       "question": "How much does a small business website cost with SitesInc?",
-      "answer": "$1,995 flat for the build: $997.50 to start and $997.50 at launch."
+      "answer": "$1,995 flat for the build. You pay $997.50 to start and $997.50 at launch."
     },
     {
       "question": "Are there monthly fees?",
-      "answer": "Only if you choose them. Monitoring is optional at $129/month."
+      "answer": "Only if you choose them. Monitoring is optional at $129/month. You still pay your own domain and hosting, which stay in your name."
+    },
+    {
+      "question": "Why not just get a $199 website?",
+      "answer": "Some of those are fine for getting started. Read the fine print: many add a monthly fee that never ends, cap you at a few pages, or keep ownership. Do the math over three years before you decide."
     },
     {
       "question": "Who owns the website?",
       "answer": "You do. No lock-in."
+    },
+    {
+      "question": "What if I need changes before launch?",
+      "answer": "That's what the review step is for. You see it before it goes live, and you pay the second half at launch."
     },
     {
       "question": "Do you help with Google Business Profile?",
@@ -62,15 +81,23 @@ export const PAGE_FAQS: Record<string, ServiceFaq[]> = {
   "rancho-cucamonga-small-business-web-design": [
     {
       "question": "How much does a small business website cost with SitesInc?",
-      "answer": "$1,995 flat for the build: $997.50 to start and $997.50 at launch."
+      "answer": "$1,995 flat for the build. You pay $997.50 to start and $997.50 at launch."
     },
     {
       "question": "Are there monthly fees?",
-      "answer": "Only if you choose them. Monitoring is optional at $129/month."
+      "answer": "Only if you choose them. Monitoring is optional at $129/month. You still pay your own domain and hosting, which stay in your name."
+    },
+    {
+      "question": "Why not just get a $199 website?",
+      "answer": "Some of those are fine for getting started. Read the fine print: many add a monthly fee that never ends, cap you at a few pages, or keep ownership. Do the math over three years before you decide."
     },
     {
       "question": "Who owns the website?",
       "answer": "You do. No lock-in."
+    },
+    {
+      "question": "What if I need changes before launch?",
+      "answer": "That's what the review step is for. You see it before it goes live, and you pay the second half at launch."
     },
     {
       "question": "Do you help with Google Business Profile?",
@@ -79,6 +106,28 @@ export const PAGE_FAQS: Record<string, ServiceFaq[]> = {
     {
       "question": "How do I get started?",
       "answer": "Call (909) 323-1575 or email save@sitesinc.co."
+    }
+  ],
+  "packages": [
+    {
+      "question": "How much is the website build, exactly?",
+      "answer": "Website builds are $1,995 \u2014 a flat fee. No negotiation. Pay 50% to start (a $997.50 deposit) and 50% at launch (the remaining $997.50). There is no long-term contract."
+    },
+    {
+      "question": "What is included in the $1,995 build?",
+      "answer": "A custom Next.js + Tailwind site, eight design options, on-page SEO basics, lead capture, domain connection, code handoff, Netlify hosting setup, and one revision round. Timeline confirmed in writing before work starts."
+    },
+    {
+      "question": "Is Website Monitoring included?",
+      "answer": "No. Monitoring is optional and not part of the $1,995 build: 1st month free, card required at signup, then $129/mo starting day 31 unless canceled before 30 days. It covers monitoring, basic technical updates, and two to three small text or image changes a month. Your site runs without it, and you can cancel anytime."
+    },
+    {
+      "question": "How do I pay?",
+      "answer": "Pay on this page: $997.50 to start, $997.50 at launch, or $1,995 in one payment, by card through Stripe. We start once the start amount is paid and your onboarding details are in."
+    },
+    {
+      "question": "Do I own my website?",
+      "answer": "Yes. Once your website is complete and paid for, you own the code, design, and content, and we hand over the full project codebase."
     }
   ],
 };

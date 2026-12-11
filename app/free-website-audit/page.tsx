@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${LOCATIONS_ORIGIN}/free-website-audit` },
   robots: { index: true, follow: true },
   openGraph: { title, description, url: `${LOCATIONS_ORIGIN}/free-website-audit`, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: title, description: description, images: [OG_IMAGE] },
 };
 
 const GETS = [

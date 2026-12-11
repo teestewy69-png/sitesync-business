@@ -148,7 +148,7 @@ export default function TradeLanding({ trade }: { trade: Trade }) {
                 <a href={SITESINC_PHONE_HREF} data-analytics-cta="call" data-analytics-location={`${loc}_pricing`} className="inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-brand-300 to-brand-600 px-5 py-3 text-sm font-semibold text-zinc-950">
                   Talk it over first: {SITESINC_PHONE}
                 </a>
-                <a href={STRIPE_LINKS.deposit} target="_blank" rel="noopener noreferrer" data-analytics-cta="stripe_deposit" data-analytics-location={`${loc}_pricing`} className="inline-flex items-center justify-center rounded-xl bg-white/5 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/15 hover:bg-white/10">
+                <a href={STRIPE_LINKS.deposit} target="_blank" rel="noopener noreferrer" data-analytics-cta="pay_start_deposit" data-analytics-location={`${loc}_pricing`} className="inline-flex items-center justify-center rounded-xl bg-white/5 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/15 hover:bg-white/10">
                   Ready? Pay the $997.50 start deposit
                 </a>
               </div>
@@ -161,7 +161,7 @@ export default function TradeLanding({ trade }: { trade: Trade }) {
               <p className="mt-4 text-2xl font-bold tracking-tight">1st month free, then $129/mo</p>
               <p className="mt-2 text-xs text-slate-400">Card required at signup • $129/mo starting day 31 unless canceled before 30 days.</p>
               <p className="mt-3 text-sm text-slate-300">Uptime and SEO monitoring, technical updates and security, basic fixes, and 2-3 small text or image updates a month. Cancel anytime. Your site works without it.</p>
-              <a href={STRIPE_LINKS.monitoring} target="_blank" rel="noopener noreferrer" data-analytics-cta="stripe_monitoring" data-analytics-location={`${loc}_pricing`} className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-white/5 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/15 hover:bg-white/10">
+              <a href={STRIPE_LINKS.monitoring} target="_blank" rel="noopener noreferrer" data-analytics-cta="pay_monitoring" data-analytics-location={`${loc}_pricing`} className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-white/5 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/15 hover:bg-white/10">
                 Add monitoring
               </a>
             </div>

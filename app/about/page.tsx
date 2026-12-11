@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     description: "SitesInc builds real working websites for small and local businesses: custom design, SEO, lead capture and hosting, with full code you own. $1,995 flat.",
     url: "/about", images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", title: "About SitesInc | Small Business Website Builders", description: "SitesInc builds real working websites for small and local businesses: custom design, SEO, lead capture and hosting, with full code you own. $1,995 flat.", images: [OG_IMAGE] },
 };
 
 export default function AboutPage() {

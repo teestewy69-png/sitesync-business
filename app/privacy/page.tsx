@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description: "How SitesInc collects, uses, stores and protects the information you share through our website, request forms and emails, and how to contact us about it.",
   alternates: { canonical: "/privacy" },
   openGraph: { title: "Privacy Policy | SitesInc Small Business Websites", description: "How SitesInc collects, uses, stores and protects the information you share through our website, request forms and emails, and how to contact us about it.", url: "/privacy", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: "Privacy Policy | SitesInc Small Business Websites", description: "How SitesInc collects, uses, stores and protects the information you share through our website, request forms and emails, and how to contact us about it.", images: [OG_IMAGE] },
 };
 
 export default function PrivacyPage() {

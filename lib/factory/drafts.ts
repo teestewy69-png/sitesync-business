@@ -58,6 +58,7 @@ See current pricing on the homepage or the packages page. No ranking promises �
       "Optional monitoring",
       "What is not a package",
       "How payment works",
+      "Website package questions",
     ],
     body: `SitesInc sells a build, not a membership. Optional monitoring is extra and you can skip it.
 
@@ -79,7 +80,7 @@ We do not sell 20 “city + service” landing pages. We do not sell guaranteed 
 
 Pay on this page: $997.50 to start (the start deposit), $997.50 at launch (the remaining balance), or $1,995 in one payment. We start once the start amount is paid and your onboarding details are in. If you have questions first, send a request or email save@sitesinc.co — that form is not a purchase.
 
-Twelve-month math, stated plainly: the $1,995 build plus optional website monitoring (1st month free, then $129/mo) adds $1,419 (11 paid months × $129) if you keep it for the first year. A typical DIY builder plan in the $30–$50/mo range is cheaper up front and more expensive if you stay for years — and you still do not own the code. Pick the model that matches how you want to operate.\n\nPricing: $1,995 flat build, 50% to start and 50% at launch. Optional website monitoring: 1st month free, then $129/mo. Questions? Call (909) 323-1575 or email save@sitesinc.co.`,
+Twelve-month math, stated plainly: the $1,995 build plus optional website monitoring (1st month free, then $129/mo) adds $1,419 (11 paid months × $129) if you keep it for the first year. A typical DIY builder plan in the $30–$50/mo range is cheaper up front and more expensive if you stay for years — and you still do not own the code. Pick the model that matches how you want to operate.\n\n## Website package questions\n\n### How much is the website build, exactly?\nWebsite builds are $1,995 — a flat fee. No negotiation. Pay 50% to start (a $997.50 deposit) and 50% at launch (the remaining $997.50). There is no long-term contract.\n\n### What is included in the $1,995 build?\nA custom Next.js + Tailwind site, eight design options, on-page SEO basics, lead capture, domain connection, code handoff, Netlify hosting setup, and one revision round. Timeline confirmed in writing before work starts.\n\n### Is Website Monitoring included?\nNo. Monitoring is optional and not part of the $1,995 build: 1st month free, card required at signup, then $129/mo starting day 31 unless canceled before 30 days. It covers monitoring, basic technical updates, and two to three small text or image changes a month. Your site runs without it, and you can cancel anytime.\n\n### How do I pay?\nPay on this page: $997.50 to start, $997.50 at launch, or $1,995 in one payment, by card through Stripe. We start once the start amount is paid and your onboarding details are in.\n\n### Do I own my website?\nYes. Once your website is complete and paid for, you own the code, design, and content, and we hand over the full project codebase.\n\nPricing: $1,995 flat build, 50% to start and 50% at launch. Optional website monitoring: 1st month free, then $129/mo. Questions? Call (909) 323-1575 or email save@sitesinc.co.`,
   },
   "website-redesign": {
     title: "Small Business Website Redesign | SitesInc",

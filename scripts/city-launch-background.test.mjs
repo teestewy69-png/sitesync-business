@@ -94,7 +94,7 @@ function mockLlm() {
         heroSubhead: `${city} ${prose(s + 1, 12)}`,
         intro: `${city} ${prose(s + 2, 60)}`,
         serviceArea: `${city} is in Maricopa County.`,
-        sections: [0, 1, 2, 3].map((i) => ({ heading: `${city} ${prose(s + 10 + i, 3)}`, body: `${city} ${prose(s + 20 + i, 100)}` })),
+        sections: [0, 1, 2, 3].map((i) => ({ heading: `${city} ${prose(s + 10 + i, 3)}`, body: `${city} ${prose(s + 20 + i, 400)}` })),
         localHighlights: [prose(s + 30, 8)],
         faq: [],
         ctaHeadline: `Need a plumber in ${city}?`,
@@ -119,7 +119,7 @@ test("integration: background handler runs the real queue -> write -> gate loop 
     const project = await appendProject(applyConfigToProject({ id: newId("proj"), source: "factory_intake", createdAt: new Date().toISOString(), label: "bg test" }, config));
     const pick = cl.pickCities(project, { mode: "radius", miles: 25, limit: 4, includeOrigin: false });
     assert.ok(pick.ok);
-    const q = await cl.queueCityLaunchBatch(project.id, { cities: pick.cities, keyword: "Plumbing", targetWordCount: 400, concurrency: 2, requestsPerMinute: 600 }, "test", { autoStart: false });
+    const q = await cl.queueCityLaunchBatch(project.id, { cities: pick.cities, keyword: "Plumbing", targetWordCount: 1800, concurrency: 2, requestsPerMinute: 600 }, "test", { autoStart: false });
     assert.ok(q.ok, q.error);
 
     const res = await bg.handleCityLaunchBackground(post({ projectId: project.id, batchId: q.batch.id }, await goodCookie(), "http://127.0.0.1:9/.netlify/functions/city-launch-background"));

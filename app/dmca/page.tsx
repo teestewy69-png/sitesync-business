@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     url: "/dmca",
     images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", title: "DMCA Copyright & Acceptable Use Policy | SitesInc", description: "Digital Millennium Copyright Act (DMCA) notice procedure and Acceptable Use Policy for SitesInc (sitesinc.co).", images: [OG_IMAGE] },
 };
 
 export default function DmcaPage() {
