@@ -456,6 +456,8 @@ test("llm provider: names only, explicit missing-key state, priority order", () 
   assert.equal(p.envKey, "CITY_LAUNCH_LLM_API_KEY");
   assert.equal(p.model, "m1");
   assert.equal(llm.describeLlmProvider({ OPENROUTER_API_KEY: "y" }).baseUrl, "https://openrouter.ai/api/v1");
+  assert.equal(llm.describeLlmProvider({ OPENROUTER_API_KEY: "y" }).model, "nvidia/nemotron-3-ultra-550b-a55b:free");
+  assert.equal(llm.describeLlmProvider({ CITY_LAUNCH_LLM_API_KEY: "z" }).model, "nvidia/nemotron-3-ultra-550b-a55b:free");
 });
 
 test("llm chatCompletion: classifies errors, retryable + Retry-After, never leaks the key", async () => {

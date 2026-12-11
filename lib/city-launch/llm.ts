@@ -4,7 +4,7 @@
  *
  * Resolution order (first non-empty env var wins):
  *   CITY_LAUNCH_LLM_API_KEY  (+ CITY_LAUNCH_LLM_BASE_URL, default OpenRouter; CITY_LAUNCH_LLM_MODEL)
- *   OPENROUTER_API_KEY       https://openrouter.ai/api/v1                       openai/gpt-4o-mini (ScaleQuan default)
+ *   OPENROUTER_API_KEY       https://openrouter.ai/api/v1                       nvidia/nemotron-3-ultra-550b-a55b:free (ScaleQuan writer model, Tony 2026-12-10)
  *   NETLIFY_AI_GATEWAY_KEY   NETLIFY_AI_GATEWAY_BASE_URL                        gpt-4o-mini
  *   OPENAI_API_KEY           OPENAI_BASE_URL or https://api.openai.com/v1       gpt-4o-mini
  *   ANTHROPIC_API_KEY        ANTHROPIC_BASE_URL or https://api.anthropic.com/v1  claude-haiku-4-5 (gateway) / claude-3-5-haiku-latest
@@ -69,20 +69,20 @@ const PROVIDERS: ProviderSpec[] = [
     envKey: "CITY_LAUNCH_LLM_API_KEY",
     label: "City Launch key",
     format: "openai",
-    fallbackModel: "openai/gpt-4o-mini",
+    fallbackModel: "nvidia/nemotron-3-ultra-550b-a55b:free",
     baseUrl: (env) => trimUrl(env.CITY_LAUNCH_LLM_BASE_URL) || "https://openrouter.ai/api/v1",
-    defaultModel: () => "openai/gpt-4o-mini",
-    altModel: () => "openai/gpt-4.1-mini",
+    defaultModel: () => "nvidia/nemotron-3-ultra-550b-a55b:free",
+    altModel: () => "nvidia/nemotron-3-ultra-550b-a55b:free",
   },
   {
     id: "openrouter",
     envKey: "OPENROUTER_API_KEY",
     label: "OpenRouter",
     format: "openai",
-    fallbackModel: "openai/gpt-4o-mini",
+    fallbackModel: "nvidia/nemotron-3-ultra-550b-a55b:free",
     baseUrl: () => "https://openrouter.ai/api/v1",
-    defaultModel: () => "openai/gpt-4o-mini",
-    altModel: () => "openai/gpt-4.1-mini",
+    defaultModel: () => "nvidia/nemotron-3-ultra-550b-a55b:free",
+    altModel: () => "nvidia/nemotron-3-ultra-550b-a55b:free",
   },
   {
     id: "netlify",
