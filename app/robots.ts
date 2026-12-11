@@ -4,17 +4,16 @@ import { PUBLIC_NOINDEX_DISALLOWS } from "@/lib/public-noindex";
 import { isStagingEnv } from "@/lib/site-env";
 
 /**
- * AI crawlers are explicitly allowed — both search/user fetchers (so
- * SitesInc stays citable in AI answers) and training crawlers.
+ * Tony's standing rule: answering crawlers only, no learning bots.
  *
- * Tony decided 2026-12-10: "Allow training crawlers too." That overrides
- * his 2026-11-25 in-code block on GPTBot, ClaudeBot, CCBot and the rest
- * of TRAINING_CRAWLERS below. GPTBot/ClaudeBot are training collectors,
- * not answer fetchers (OpenAI's answer bots are OAI-SearchBot/ChatGPT-User,
- * Anthropic's are Claude-SearchBot/Claude-User), and Google-Extended is a
- * training-only token — all are allowed here by that decision, while the
- * internal disallows (PUBLIC_NOINDEX_DISALLOWS) still apply to every bot:
- * being crawlable does not require crawling /api/ or /checkout.
+ * AI search/user fetchers are allowed so SitesInc stays citable in AI
+ * answers. Training/learning crawlers are disallowed entirely — they
+ * collect content to train models and do not send answer traffic back.
+ * GPTBot/ClaudeBot are training collectors, not answer fetchers
+ * (OpenAI's answer bots are OAI-SearchBot/ChatGPT-User, Anthropic's are
+ * Claude-SearchBot/Claude-User), and Google-Extended is a training-only
+ * token. Internal disallows (PUBLIC_NOINDEX_DISALLOWS) still apply to
+ * every allowed bot.
  */
 const ANSWER_ENGINE_CRAWLERS = [
   "OAI-SearchBot",
@@ -57,11 +56,9 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [...PUBLIC_NOINDEX_DISALLOWS],
       },
       {
-        // Training crawlers allowed per Tony, 2026-12-10 (overrides the
-        // 2026-11-25 block); internal disallows still apply.
+        // No learning bots: training crawlers disallowed entirely.
         userAgent: TRAINING_CRAWLERS,
-        allow: "/",
-        disallow: [...PUBLIC_NOINDEX_DISALLOWS],
+        disallow: "/",
       },
     ],
     sitemap: "https://sitesinc.co/sitemap.xml",
