@@ -358,7 +358,7 @@ The first key present wins:
 
 1. `CITY_LAUNCH_LLM_API_KEY` (+ optional `CITY_LAUNCH_LLM_BASE_URL`, OpenAI-compatible, default OpenRouter, and
    `CITY_LAUNCH_LLM_MODEL`)
-2. `OPENROUTER_API_KEY`
+2. `OPENROUTER_API_KEY` (ScaleQuan writer model: `nvidia/nemotron-3-ultra-550b-a55b:free`; override with `CITY_LAUNCH_LLM_MODEL`)
 3. `OPENAI_API_KEY`
 4. `ANTHROPIC_API_KEY`
 5. `GEMINI_API_KEY`
