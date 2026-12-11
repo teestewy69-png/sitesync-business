@@ -18,3 +18,17 @@ export function asQuantity(value: unknown): number {
   if (!Number.isFinite(n)) return 0;
   return Math.min(99, Math.max(0, Math.floor(n)));
 }
+
+/** Normalize a phone to +1XXXXXXXXXX (US) or +<digits>; "" when invalid. */
+export function normalizePhone(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  if (digits.length >= 11 && digits.length <= 15 && value.trim().startsWith("+")) return `+${digits}`;
+  return "";
+}
+
+export function isValidPhone(value: string): boolean {
+  return normalizePhone(value) !== "";
+}

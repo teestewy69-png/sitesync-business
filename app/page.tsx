@@ -15,6 +15,7 @@ import Footer from "@/components/Footer";
 import SeoJsonLd from "@/components/SeoJsonLd";
 import TradePicker from "@/components/TradePicker";
 import FreeAuditBanner from "@/components/PilotOffer";
+import EngagementWidget from "@/components/EngagementWidget";
 
 export const metadata: Metadata = {
   title: { absolute: content.seo.title },
@@ -114,6 +115,7 @@ export default function Home() {
       <HubLinks />
       <FreeAuditBanner size="band" location="home_final" />
       <Footer />
+      <EngagementWidget />
     </>
   );
 }
