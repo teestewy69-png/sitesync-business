@@ -240,7 +240,7 @@ test("twitter cards are per-page, never the inherited homepage card", async () =
   }
 });
 
-test("robots allows AI search/user fetchers and training crawlers (Tony 2026-12-10, overrides 2026-11-25 block)", () => {
+test("robots allows answering crawlers only, training/learning bots disallowed (Tony standing rule)", () => {
   const robots = readFileSync(path.join(ROOT, "app/robots.ts"), "utf8");
   const answerBlock = robots.match(/ANSWER_ENGINE_CRAWLERS = \[([\s\S]*?)\];/)[1];
   const trainingBlock = robots.match(/TRAINING_CRAWLERS = \[([\s\S]*?)\];/)[1];
@@ -253,9 +253,9 @@ test("robots allows AI search/user fetchers and training crawlers (Tony 2026-12-
     assert.ok(!answerBlock.includes(`"${bot}"`), bot);
   }
   assert.match(robots, /ANSWER_ENGINE_CRAWLERS,\s*\n\s*allow: "\/"/);
-  // Training crawlers allowed too (Tony, 2026-12-10) — internal disallows retained.
-  assert.match(robots, /userAgent: TRAINING_CRAWLERS,\s*\n\s*allow: "\/",\s*\n\s*disallow: \[\.\.\.PUBLIC_NOINDEX_DISALLOWS\]/);
-  assert.doesNotMatch(robots, /userAgent: TRAINING_CRAWLERS,[\s\S]*?disallow: "\/",/);
+  // No learning bots: training crawlers disallowed entirely, never allowed.
+  assert.match(robots, /userAgent: TRAINING_CRAWLERS,\s*\n\s*disallow: "\/",/);
+  assert.doesNotMatch(robots, /userAgent: TRAINING_CRAWLERS,[\s\S]*?allow: "\/",/);
 });
 
 test("packages FAQ is visible and its schema matches; hub FAQ schema matches visible text", async () => {
