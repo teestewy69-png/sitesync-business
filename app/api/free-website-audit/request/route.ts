@@ -3,6 +3,7 @@ import { appendLead, ensureBlobsFromRequest, findLeadById, stableId, updateLead 
 import { FREE_AUDIT_SOURCE } from "@/lib/audit-mail";
 import { asNonEmptyString, isValidEmail, normalizeEmail } from "@/lib/validate";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { emitFactoryEvent } from "@/lib/n8n/handoffs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,6 +91,11 @@ export async function POST(req: NextRequest) {
       details: url,
     });
 
+    void emitFactoryEvent(
+      "audit.requested",
+      { leadId: lead.id, email, url },
+      { idempotencyKey: lead.id }
+    );
     return NextResponse.json({ ok: true, id: lead.id });
   } catch (err) {
     console.error("Free audit request error:", err);

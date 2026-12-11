@@ -9,6 +9,7 @@ import {
 } from "@/lib/store";
 import { isValidEmail, normalizeEmail } from "@/lib/validate";
 import { drawDateText } from "@/lib/giveaway-round";
+import { emitFactoryEvent } from "@/lib/n8n/handoffs";
 
 /** The SitesInc website giveaway. Entries are email-only. */
 export const GIVEAWAY_SOURCE = "giveaway-2026";
@@ -87,6 +88,14 @@ export async function handleGiveawayEntry(
   await updateLead(lead.id, {
     notificationState: mailed.sent ? "sent" : isMailConfigured() ? "failed" : "not_configured",
   });
+
+  if (!existing) {
+    void emitFactoryEvent(
+      "giveaway.entry",
+      { leadId: lead.id, email, source: GIVEAWAY_SOURCE },
+      { idempotencyKey: lead.id }
+    );
+  }
 
   if (!mailed.sent) {
     return {
