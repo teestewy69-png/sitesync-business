@@ -192,8 +192,9 @@ export async function crawlSite(
   // optional per-fetch timeout override; both exist so a caller on a short clock can cover a
   // whole site inside its budget. Page fetches go through factoryCrawlFetch (Firecrawl Local
   // when enabled, safeFetchText fallback; target URLs SSRF-checked either way), while
-  // robots.txt, sitemap.xml, and link probes stay on safeFetchText — plain text and status
-  // codes need no rendering. Concurrency changes scheduling, never the fetch path.
+  // robots.txt, sitemap.xml, and link probes also go through factoryCrawlFetch:
+  // Firecrawl Local handles all crawling (text resources return raw text, see
+  // lib/crawl/firecrawl-local.ts). Concurrency changes scheduling, never the path.
   const concurrency = Math.min(8, Math.max(1, Math.floor(opts.concurrency ?? 1)));
   const fetchTimeoutMs = opts.fetchTimeoutMs && opts.fetchTimeoutMs > 0 ? opts.fetchTimeoutMs : undefined;
   const fetchOpts = fetchTimeoutMs ? { timeoutMs: fetchTimeoutMs } : {};
@@ -215,8 +216,8 @@ export async function crawlSite(
   const deadline = Date.now() + budgetMs;
 
   const [robots, sitemap] = await Promise.all([
-    safeFetchText(`${origin}/robots.txt`, { maxBytes: 200_000, ...fetchOpts }),
-    safeFetchText(`${origin}/sitemap.xml`, { maxBytes: 1_000_000, ...fetchOpts }),
+    factoryCrawlFetch(`${origin}/robots.txt`, { maxBytes: 200_000, ...fetchOpts }),
+    factoryCrawlFetch(`${origin}/sitemap.xml`, { maxBytes: 1_000_000, ...fetchOpts }),
   ]);
   const disallows = robots.ok ? robotsDisallows(robots.body) : [];
   const sitemapOk = sitemap.ok && /<urlset|<sitemapindex/i.test(sitemap.body);
@@ -306,7 +307,7 @@ export async function crawlSite(
     .slice(0, PROBE_LIMIT);
   for (const target of probeTargets) {
     if (Date.now() >= deadline) break;
-    const probe = await safeFetchText(`${origin}${target}`, { maxBytes: 32_768, timeoutMs: fetchTimeoutMs ?? 6_000 });
+    const probe = await factoryCrawlFetch(`${origin}${target}`, { maxBytes: 32_768, timeoutMs: fetchTimeoutMs ?? 6_000 });
     if (probe.status >= 400) pushBroken(target, probe.status, probe.error || `HTTP ${probe.status}`);
     else if (!probe.ok && probe.status === 0 && !/abort|timed?\s*out/i.test(probe.error)) {
       // A timeout can be a slow page rather than a missing one; only hard failures count as broken.

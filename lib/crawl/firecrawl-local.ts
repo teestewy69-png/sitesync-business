@@ -11,9 +11,12 @@
  * POST /v2/map are simple JSON calls.
  *
  * Safety contract:
- *  - Opt-in only: FIRECRAWL_LOCAL_ENABLED=true. Unset/false (the default,
- *    including Netlify production) keeps every caller on the existing
- *    SSRF-guarded safeFetchText path, byte for byte.
+ *  - Default path for ALL factory crawling (Tony, 2026-12-10: "firecrawl
+ *    local handles all crawling"): enabled whenever FIRECRAWL_LOCAL_URL
+ *    (or FIRECRAWL_API_URL) is set, or FIRECRAWL_LOCAL_ENABLED=true.
+ *    Explicit disable: FIRECRAWL_LOCAL_ENABLED=false. With neither set
+ *    (e.g. Netlify serverless, which cannot host the service) callers use
+ *    the SSRF-guarded safeFetchText fallback, logged with the reason.
  *  - Every target URL passes assertSafeUrl before it is sent to the local
  *    service, so private/loopback/reserved targets are refused here first.
  *    Note the local service performs its own fetch and redirects; run it on
@@ -47,7 +50,9 @@ const FAILURE_COOLDOWN_MS = 60_000;
 type EnvLike = Record<string, string | undefined>;
 
 export function firecrawlLocalConfig(env: EnvLike = process.env): FirecrawlLocalConfig {
-  const enabled = (env.FIRECRAWL_LOCAL_ENABLED || "").trim().toLowerCase() === "true";
+  const flag = (env.FIRECRAWL_LOCAL_ENABLED || "").trim().toLowerCase();
+  const urlSet = Boolean((env.FIRECRAWL_LOCAL_URL || env.FIRECRAWL_API_URL || "").trim());
+  const enabled = flag === "true" || (urlSet && !["false", "0", "no", "off"].includes(flag));
   const rawBase = (env.FIRECRAWL_LOCAL_URL || env.FIRECRAWL_API_URL || "").trim() || FIRECRAWL_LOCAL_DEFAULT_URL;
   let baseUrl = FIRECRAWL_LOCAL_DEFAULT_URL;
   try {
@@ -169,12 +174,18 @@ export async function scrapeWithFirecrawlLocal(
     const data = (json.data || {}) as Record<string, unknown>;
     const metadata = (data.metadata || {}) as Record<string, unknown>;
     const html = typeof data.html === "string" ? data.html : "";
+    const markdown = typeof data.markdown === "string" ? data.markdown : "";
     const pageStatus = typeof metadata.statusCode === "number" ? metadata.statusCode : null;
-    if (!html) {
+    // Plain-text/XML resources (robots.txt, sitemap.xml): Firecrawl may wrap
+    // them in HTML; the markdown field carries the raw text. Prefer it so
+    // robots/sitemap parsing sees the real bytes.
+    const isTextResource = /\.(txt|xml)$/i.test(target.pathname);
+    const rawBody = isTextResource && markdown && !markdown.trimStart().startsWith("<") ? markdown : html || (isTextResource ? markdown : "");
+    if (!rawBody) {
       return failure(target.toString(), started, "Firecrawl Local returned no HTML", status);
     }
     const maxBytes = opts.maxBytes ?? 3_000_000;
-    const body = html.length > maxBytes ? html.slice(0, maxBytes) : html;
+    const body = rawBody.length > maxBytes ? rawBody.slice(0, maxBytes) : rawBody;
     const ok = pageStatus === null || (pageStatus >= 200 && pageStatus < 400);
     return {
       ok,
@@ -305,8 +316,31 @@ export function createFactoryCrawlFetch(deps: {
     // not a service failure — keep it. Transport/service failures fall back.
     if (scraped.body && scraped.status >= 400) return scraped;
     lastFailureAt = now();
+    console.warn(`[firecrawl-local] fallback to safeFetch for ${url}: ${scraped.error || "service unavailable"}`);
     return fallback(url, opts);
   };
+}
+
+/** Configured/reachable probe for factory status surfaces. Never throws. */
+export async function firecrawlLocalHealth(
+  opts: { config?: FirecrawlLocalConfig; fetchImpl?: FetchImpl; timeoutMs?: number } = {}
+): Promise<{ configured: boolean; reachable: boolean }> {
+  const config = opts.config ?? firecrawlLocalConfig();
+  if (!config.enabled) return { configured: false, reachable: false };
+  const fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 1_500);
+  try {
+    const res = await fetchImpl(`${config.baseUrl}/health`, {
+      headers: config.apiKey ? { authorization: `Bearer ${config.apiKey}` } : {},
+      signal: controller.signal,
+    });
+    return { configured: true, reachable: res.status >= 200 && res.status < 300 };
+  } catch {
+    return { configured: true, reachable: false };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Shared instance for factory crawling services. */
