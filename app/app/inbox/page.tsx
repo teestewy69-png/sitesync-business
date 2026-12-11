@@ -71,6 +71,7 @@ export default async function InboxPage() {
               <span className="block text-slate-400">
                 {lead.details || "business kind not given"}
                 {lead.notificationState ? ` · checklist email ${lead.notificationState}` : ""}
+                {lead.notificationError ? ` · ${lead.notificationError}` : ""}
                 {lead.env === "staging" ? " · env staging" : ""} · {lead.createdAt}
               </span>
               <LeadStageSelect id={lead.id} stage={stageOf(lead)} who={lead.name} />
@@ -102,6 +103,7 @@ export default async function InboxPage() {
               <span className="block text-slate-400">
                 {lead.details || "business kind not given"}
                 {lead.notificationState ? ` · ebook email ${lead.notificationState}` : ""}
+                {lead.notificationError ? ` · ${lead.notificationError}` : ""}
                 {lead.env === "staging" ? " · env staging" : ""} · {lead.createdAt}
               </span>
               <LeadStageSelect id={lead.id} stage={stageOf(lead)} who={lead.name} />
@@ -133,6 +135,7 @@ export default async function InboxPage() {
               <span className="block text-slate-400">
                 {lead.details || "business kind not given"}
                 {lead.notificationState ? ` · ebook email ${lead.notificationState}` : ""}
+                {lead.notificationError ? ` · ${lead.notificationError}` : ""}
                 {lead.env === "staging" ? " · env staging" : ""} · {lead.createdAt}
               </span>
               <LeadStageSelect id={lead.id} stage={stageOf(lead)} who={lead.name} />
@@ -164,6 +167,7 @@ export default async function InboxPage() {
               <span className="block text-slate-400">
                 {lead.details || "site not given"}
                 {lead.notificationState ? ` · audit email ${lead.notificationState}` : ""}
+                {lead.notificationError ? ` · ${lead.notificationError}` : ""}
                 {lead.env === "staging" ? " · env staging" : ""} · {lead.createdAt}
               </span>
               <LeadStageSelect id={lead.id} stage={stageOf(lead)} who={lead.name} />
@@ -184,6 +188,7 @@ export default async function InboxPage() {
                 {lead.id} · project {lead.projectId || "unlinked"} · {lead.linkageState || "unknown"} ·
                 monitoring {lead.monitoringInterest ? "yes" : "no"}
                 {lead.notificationState ? ` · notify ${lead.notificationState}` : ""}
+                {lead.notificationError ? ` · ${lead.notificationError}` : ""}
                 {lead.goals ? ` · goals saved` : ""}
                 {lead.details ? ` · details saved` : ""}
                 {lead.env === "staging" ? " · env staging" : ""} · {lead.createdAt}

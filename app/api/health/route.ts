@@ -8,6 +8,7 @@ import { isStripeConfigured } from "@/lib/stripe-checkout";
 import { isStagingEnv } from "@/lib/site-env";
 import { ensureBlobsFromRequest, storeInfo, storeWritable } from "@/lib/store";
 import { firecrawlLocalHealth } from "@/lib/crawl/firecrawl-local";
+import { integrationStatus, missingIntegrations } from "@/lib/integrations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,6 +47,10 @@ export async function GET(req: NextRequest) {
       siteflow,
       factory: "sitesinc-growth-case-study",
       firecrawl,
+      // Env var NAMES only, never values: exactly what is missing per
+      // integration, so a gap is visible instead of a bare false.
+      integrations: integrationStatus(),
+      missingIntegrations: missingIntegrations(),
       ...(isStagingEnv() ? { siteEnv: "staging" as const } : {}),
     },
     { status: ok ? 200 : 503 }

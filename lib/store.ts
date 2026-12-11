@@ -31,6 +31,9 @@ export type Lead = {
   linkageState?: "linked" | "project_pending";
   idempotencyKey?: string;
   notificationState?: "sending" | "sent" | "failed" | "not_configured";
+  /** Why notification email did not send; retrievable in the inbox. */
+  notificationError?: string;
+  notificationFailedAt?: string;
   env?: "staging";
   /** Operator-only pipeline stage; absent means "new". */
   stage?: LeadStage;
@@ -49,6 +52,8 @@ export type Inquiry = {
   idempotencyKey?: string;
   fingerprint?: string;
   notificationState?: "sent" | "failed" | "not_configured";
+  notificationError?: string;
+  notificationFailedAt?: string;
   stage?: LeadStage;
   stageUpdatedAt?: string;
 };

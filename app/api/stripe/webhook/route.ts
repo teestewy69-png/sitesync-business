@@ -23,7 +23,10 @@ export async function POST(req: NextRequest) {
   ensureBlobsFromRequest(req);
   const secrets = webhookSecrets();
   if (!secrets.length) {
-    return NextResponse.json({ ok: false, error: "Webhook is not configured." }, { status: 503 });
+    return NextResponse.json(
+      { ok: false, error: "Webhook is not configured.", missing: ["STRIPE_WEBHOOK_SECRET"] },
+      { status: 503 }
+    );
   }
   const raw = await req.text();
   const check = verifyStripeSignature(raw, req.headers.get("stripe-signature"), secrets);
