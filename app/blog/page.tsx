@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description: "Straightforward guides from SitesInc on small business websites, local SEO, lead capture and getting more from the site you already pay to run.",
   alternates: { canonical: "/blog" },
   openGraph: { title: "SitesInc Blog | Small Business Website Guides", description: "Straightforward guides from SitesInc on small business websites, local SEO, lead capture and getting more from the site you already pay to run.", url: "/blog", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: "SitesInc Blog | Small Business Website Guides", description: "Straightforward guides from SitesInc on small business websites, local SEO, lead capture and getting more from the site you already pay to run.", images: [OG_IMAGE] },
 };
 
 export default function BlogIndex() {

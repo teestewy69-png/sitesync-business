@@ -1,6 +1,6 @@
 /**
- * Title, description, H1, and local uniqueness helpers for the 20 indexed
- * SoCal city pages. Facts come only from Census data already in the repo
+ * Title, description, H1, and local uniqueness helpers for the 500 indexed
+ * city pages (all 500 indexable since Tony's 2026-12-10 launch decision). Facts come only from Census data already in the repo
  * (county, coordinates) plus the existing hub routes. No invented clients,
  * reviews, or stats.
  */
@@ -38,7 +38,7 @@ export function indexedLocationH1(city: UsCity): string {
   return `Website design for small businesses in ${city.name}, ${city.state}`;
 }
 
-/** Generic title used by the 480 noindex city pages (unchanged). */
+/** Generic title fallback for any city not in the indexable list (none currently). */
 export function noindexLocationTitle(city: UsCity): string {
   return `Small Business Websites in ${city.name}, ${city.state}`;
 }
@@ -63,7 +63,7 @@ export function locationPageH1(city: UsCity): string {
   return isIndexableLocation(city.slug) ? indexedLocationH1(city) : noindexLocationH1(city);
 }
 
-/** Three other keep-list cities, closest by Census coordinates. */
+/** Three other indexed cities, closest by Census coordinates. */
 export function neighboringKeepListCities(city: UsCity, limit = 3): UsCity[] {
   return nearestCities(city, getIndexableLocationCities(), limit);
 }

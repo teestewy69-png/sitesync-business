@@ -19,17 +19,17 @@ export function getLocationCities(): UsCity[] {
   return out;
 }
 
-/** True only for slugs in INDEXABLE_LOCATION_SLUGS (the owner keep-list). */
+/** True for slugs in INDEXABLE_LOCATION_SLUGS — all 500 since Tony's 2026-12-10 launch decision. */
 export function isIndexableLocation(slug: string): boolean {
   return INDEXABLE.has(slug);
 }
 
-/** City pages Tony wants in the sitemap and index,follow. */
+/** City pages in the sitemap and index,follow (all 500, Tony 2026-12-10). */
 export function getIndexableLocationCities(): UsCity[] {
   return getLocationCities().filter((c) => isIndexableLocation(c.slug));
 }
 
-/** index,follow for the keep-list; noindex,follow for the rest (still crawlable). */
+/** index,follow for listed cities; noindex,follow for any unlisted slug. */
 export function locationRobots(slug: string): { index: boolean; follow: boolean } {
   return { index: isIndexableLocation(slug), follow: true };
 }

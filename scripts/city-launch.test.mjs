@@ -88,7 +88,7 @@ const settings = {
   promptTemplate: prompts.DEFAULT_PROMPT_TEMPLATE,
   competitorGaps: "",
   websiteContent: "",
-  targetWordCount: 400,
+  targetWordCount: 1800,
   includeFaq: true,
 };
 
@@ -109,7 +109,7 @@ function para(seed, n) {
 }
 
 function makeContent(cityName, seed, { cloneOf } = {}) {
-  const sections = [0, 1, 2, 3].map((i) => ({ heading: `Section ${i} ${cityName}`, body: `${cityName} ${para(seed * 10 + i, 90)} ${cityName}` }));
+  const sections = [0, 1, 2, 3].map((i) => ({ heading: `Section ${i} ${cityName}`, body: `${cityName} ${para(seed * 10 + i, 380)} ${cityName}` }));
   const c = {
     title: `Plumbing in ${cityName}, AZ`,
     metaDescription: `Plumbing help in ${cityName}, AZ near Maricopa County.`,
@@ -368,7 +368,7 @@ test("prompts: ScaleQuan placeholders, honest system prompt, strict reply parsin
     h1: "Plumbing in Mesa",
     heroSubhead: "Fast help across Mesa.",
     intro: `Mesa ${para(9, 60)}`,
-    sections: [1, 2, 3].map((i) => ({ heading: `H${i}`, body: para(i + 20, 70) })),
+    sections: [1, 2, 3].map((i) => ({ heading: `H${i}`, body: para(i + 20, 520) })),
     localHighlights: ["Near Gilbert"],
     faq: [{ question: "Do you serve Mesa?", answer: "Yes." }],
     ctaHeadline: "Call now",

@@ -11,13 +11,14 @@
  * Pure + erasable TypeScript so `node --test` can import it.
  */
 import type { CityDraft, GateResult } from "./job";
-import { contentText, countWords } from "./prompts";
+import { contentText, countWords, MIN_TARGET_WORDS } from "./prompts";
 import { describeIssues, findHonestyIssues, isBaseCity, type HonestyGeo } from "./honesty";
 import { checkUniqueness, DEFAULT_BLOCK_THRESHOLD, DEFAULT_WARN_THRESHOLD } from "./similarity";
 
 export { BUSINESS_CLAIMS, findHonestyIssues, unsupportedClaims } from "./honesty";
 
-export const MIN_PUBLISH_WORDS = 300;
+// Same 1,500-word floor the writer targets: a city page under it cannot publish.
+export const MIN_PUBLISH_WORDS = MIN_TARGET_WORDS;
 
 export type GateOptions = {
   blockThreshold?: number;

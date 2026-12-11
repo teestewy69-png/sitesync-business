@@ -219,7 +219,7 @@ function mergeMissingSeeded(workspace: FactoryWorkspace, seeded: FactoryWorkspac
 
 function withDefaults(workspace: FactoryWorkspace): FactoryWorkspace {
   const seeded = seedWorkspace();
-  return mergeMissingSeeded(
+  const merged = mergeMissingSeeded(
     {
       ...seeded,
       ...workspace,
@@ -232,6 +232,11 @@ function withDefaults(workspace: FactoryWorkspace): FactoryWorkspace {
     },
     seeded
   );
+  // Repo-published hubs must serve as published even when the stored
+  // workspace predates their approval and still carries them as drafts:
+  // applyRepoPublishedHubs previously ran only on the seed, so a stored
+  // draft copy won the merge and the hub routes 404'd.
+  return { ...merged, pages: applyRepoPublishedHubs(merged.pages) };
 }
 
 type LoadedWorkspace = {

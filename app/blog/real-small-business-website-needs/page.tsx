@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description: "The sections and technical basics every small business website needs: clear hero, offer, proof, booking flow, FAQ, speed and security.",
   alternates: { canonical: "/blog/real-small-business-website-needs" },
   openGraph: { title: "What a Real Small Business Website Actually Needs | SitesInc", description: "The sections and technical basics every small business website needs: clear hero, offer, proof, booking flow, FAQ, speed and security.", url: "/blog/real-small-business-website-needs", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: "What a Real Small Business Website Actually Needs | SitesInc", description: "The sections and technical basics every small business website needs: clear hero, offer, proof, booking flow, FAQ, speed and security.", images: [OG_IMAGE] },
 };
 
 export default function RealSmallBusinessWebsiteNeeds() {

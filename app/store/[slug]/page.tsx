@@ -7,6 +7,7 @@ import ProductJsonLd from "@/components/siteflow/ProductJsonLd";
 import { getProduct, getPublicProducts } from "@/data/products";
 import { siteflowEnabled } from "@/lib/siteflow/flag";
 import { getLane } from "@/lib/siteflow/lanes";
+import { OG_IMAGE } from "@/lib/og-image";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${product.name} | SitesInc`,
     description: product.description,
     alternates: { canonical: `/store/${product.slug}` },
+    openGraph: {
+      title: `${product.name} | SitesInc`,
+      description: product.description,
+      url: `/store/${product.slug}`,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | SitesInc`,
+      description: product.description,
+      images: [OG_IMAGE],
+    },
     // Open to search and AI (Tony's decision, 2026-11-25): indexed, followed,
     // in the sitemap, and reachable from the store index and its lane page.
     robots: { index: true, follow: true },

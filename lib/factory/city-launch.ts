@@ -61,6 +61,7 @@ import {
   DEFAULT_TARGET_WORDS,
   DEFAULT_TITLE_TEMPLATE,
   defaultWebsiteContent,
+  MIN_TARGET_WORDS,
   parseCityPageReply,
   systemPrompt,
   userPrompt,
@@ -546,15 +547,56 @@ export async function writeCityContent(
   const reply = await chatCompletion(resolved, messages, {
     timeoutMs: envInt("CITY_LAUNCH_LLM_TIMEOUT_MS", 90_000),
     temperature: 0.7,
-    maxTokens: Math.min(4000, Math.round(settings.targetWordCount * 2.6) + 600),
+    maxTokens: Math.min(8000, Math.round(settings.targetWordCount * 2.6) + 600),
     jsonMode: true,
   });
   let content: CityPageContent;
+  let lastReply = reply.content;
   try {
     content = parseCityPageReply(reply.content, settings, city);
   } catch (err) {
-    if (err instanceof CityContentError) throw new LlmError("bad_response", err.message);
-    throw err;
+    if (!(err instanceof CityContentError)) throw err;
+    // Expand-repair: a draft under the 1,500-word floor (or otherwise weak)
+    // gets follow-up calls that name the shortfall and demand a longer full
+    // rewrite, instead of failing the item outright. Same budget guard as
+    // the honesty repair below; anything still weak after the rounds fails
+    // honestly and the publish gate would block it anyway.
+    let parsed: CityPageContent | null = null;
+    let lastErr: CityContentError = err;
+    const expandRounds = envInt("CITY_LAUNCH_EXPAND_ROUNDS", 2);
+    for (let round = 0; round < expandRounds && !parsed; round += 1) {
+      if (opts.beforeExtraCall && !(await opts.beforeExtraCall())) break;
+      try {
+        const fix = await chatCompletion(
+          resolved,
+          [
+            ...messages,
+            { role: "assistant" as const, content: lastReply },
+            {
+              role: "user" as const,
+              content:
+                `That draft was rejected: ${lastErr.message} Return the COMPLETE page again as the same JSON shape, ` +
+                `expanded to at least ${MIN_TARGET_WORDS} words in total (aim for about ${clampTargetWords(settings.targetWordCount)}): ` +
+                `lengthen every section body with genuinely useful, city-specific detail and add sections if needed. ` +
+                `Keep every fact honest and sourced exactly as before - do not invent business claims or local facts to pad length.`,
+            },
+          ],
+          {
+            timeoutMs: envInt("CITY_LAUNCH_LLM_TIMEOUT_MS", 90_000),
+            temperature: 0.4,
+            maxTokens: Math.min(8000, Math.round(settings.targetWordCount * 2.6) + 600),
+            jsonMode: true,
+          }
+        );
+        lastReply = fix.content;
+        parsed = parseCityPageReply(fix.content, settings, city);
+      } catch (fixErr) {
+        if (fixErr instanceof CityContentError) lastErr = fixErr;
+        else break;
+      }
+    }
+    if (!parsed) throw new LlmError("bad_response", lastErr.message);
+    content = parsed;
   }
   // Automatic honesty repair: models (gpt-4o-mini especially) still assert "licensed and insured", "24/7",
   // "we are just 24 miles from...", "hard water in <city>". Up to CITY_LAUNCH_REPAIR_ROUNDS (default 2) follow-up calls ask for
@@ -574,7 +616,7 @@ export async function writeCityContent(
   };
   let issues = findHonestyIssues({ ...honestyInput, text: contentText(content) });
   let repaired: HonestyIssue[] | undefined;
-  let lastReply = reply.content;
+  // lastReply tracks the newest model reply (expansion and/or honesty repair).
   const rounds = envInt("CITY_LAUNCH_REPAIR_ROUNDS", 2);
   const baseLabel = [ctx.business.baseCity, ctx.business.baseState].filter(Boolean).join(", ");
   for (let round = 0; round < rounds && issues.length; round += 1) {
@@ -587,7 +629,7 @@ export async function writeCityContent(
           { role: "assistant" as const, content: lastReply },
           { role: "user" as const, content: repairInstructions(issues, item.name, baseLabel) },
         ],
-        { timeoutMs: envInt("CITY_LAUNCH_LLM_TIMEOUT_MS", 90_000), temperature: 0.2, maxTokens: Math.min(4000, Math.round(settings.targetWordCount * 2.6) + 600), jsonMode: true }
+        { timeoutMs: envInt("CITY_LAUNCH_LLM_TIMEOUT_MS", 90_000), temperature: 0.2, maxTokens: Math.min(8000, Math.round(settings.targetWordCount * 2.6) + 600), jsonMode: true }
       );
       const fixed = parseCityPageReply(fix.content, settings, city);
       const left = findHonestyIssues({ ...honestyInput, text: contentText(fixed) });

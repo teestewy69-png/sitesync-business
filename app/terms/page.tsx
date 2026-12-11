@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description: "Terms of Service for SitesInc website builds: $1,995 flat, 50% to start and 50% at launch, one revision round, ownership, and optional website monitoring.",
   alternates: { canonical: "/terms" },
   openGraph: { title: "Terms of Service | SitesInc Website Builds", description: "Terms of Service for SitesInc website builds: $1,995 flat, 50% to start and 50% at launch, one revision round, ownership, and optional website monitoring.", url: "/terms", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: "Terms of Service | SitesInc Website Builds", description: "Terms of Service for SitesInc website builds: $1,995 flat, 50% to start and 50% at launch, one revision round, ownership, and optional website monitoring.", images: [OG_IMAGE] },
 };
 
 export default function TermsPage() {

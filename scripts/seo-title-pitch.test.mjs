@@ -42,7 +42,7 @@ test("hub titles stay under ~65 characters", async () => {
   }
 });
 
-test("indexed city pages are unique via county, hub, and 3 neighboring keep-list cities", async () => {
+test("indexed city pages are unique via county, hub, and 3 neighboring indexed cities", async () => {
   const { getIndexableLocationCities, getLocationCity, isIndexableLocation } = await import("../lib/locations.ts");
   const {
     indexedLocationDescription,
@@ -79,13 +79,13 @@ test("indexed city pages are unique via county, hub, and 3 neighboring keep-list
   assert.match(cityPage, /neighboringKeepListCities/);
   assert.match(cityPage, /nearestHubForCity/);
   assert.match(cityPage, /<TwoAudiencePitch/);
-  assert.equal(getIndexableLocationCities().length, 20);
+  assert.equal(getIndexableLocationCities().length, 500);
 
   const melbourne = getLocationCity("melbourne-fl");
-  assert.equal(isIndexableLocation(melbourne.slug), false);
+  assert.equal(isIndexableLocation(melbourne.slug), true);
 });
 
-test("two-audience pitch is on home, packages, 20 indexed cities, and 3 hubs", () => {
+test("two-audience pitch is on home, packages, indexed cities, and 3 hubs", () => {
   const home = src("app/page.tsx");
   const city = src("app/locations/[slug]/page.tsx");
   const publish = src("lib/factory/publish.tsx");
@@ -107,7 +107,7 @@ test("two-audience pitch is on home, packages, 20 indexed cities, and 3 hubs", (
   assert.doesNotMatch(src("app/website-design/page.tsx"), /TwoAudiencePitch/);
 });
 
-test("facts, 20-city noindex policy, and no new timeline promise stay intact", async () => {
+test("facts, 500-city index policy, and no new timeline promise stay intact", async () => {
   const content = JSON.parse(src("content.json"));
   assert.equal(content.footer.phone, "(909) 323-1575");
   assert.equal(content.footer.address.street, "1968 South Coast Hwy #3632");
@@ -133,10 +133,10 @@ test("facts, 20-city noindex policy, and no new timeline promise stay intact", a
   process.env.SITESINC_STORE = "local";
   const { INDEXABLE_LOCATION_SLUGS } = await import("../lib/locations.ts");
   const { default: sitemap } = await import("../app/sitemap.ts");
-  assert.equal(INDEXABLE_LOCATION_SLUGS.length, 20);
+  assert.equal(INDEXABLE_LOCATION_SLUGS.length, 500);
   const urls = (await sitemap()).map((e) => e.url);
-  assert.equal(urls.filter((u) => u.startsWith("https://sitesinc.co/locations/")).length, 20);
-  assert.ok(!urls.includes("https://sitesinc.co/locations/melbourne-fl"));
+  assert.equal(urls.filter((u) => u.startsWith("https://sitesinc.co/locations/")).length, 500);
+  assert.ok(urls.includes("https://sitesinc.co/locations/melbourne-fl"));
 });
 
 test("free diagnostic meta is trimmed; trade and compare titles stay under 60", async () => {

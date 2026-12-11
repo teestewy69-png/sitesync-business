@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${LOCATIONS_ORIGIN}/compare/${entry.slug}` },
   robots: { index: true, follow: true },
   openGraph: { title: entry.title, description: entry.description, url: `${LOCATIONS_ORIGIN}/compare/${entry.slug}`, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: entry.title, description: entry.description, images: [OG_IMAGE] },
 };
 
 export default function Page() {

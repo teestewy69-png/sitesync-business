@@ -9,6 +9,24 @@ export type PostMeta = {
 
 export const posts: PostMeta[] = [
   {
+    slug: "plumber-website-cost-southern-california",
+    title: "How Much Does a Website Cost for a Plumber in Southern California?",
+    description: "A website for a plumber in Southern California costs $1,995 flat with SitesInc — 50% to start, 50% at launch. No monthly fee required. Here's what that covers.",
+    date: "2026-12-10",
+  },
+  {
+    slug: "roofer-website-cost-southern-california",
+    title: "How Much Does a Website Cost for a Roofer in Southern California?",
+    description: "A website for a roofer in Southern California costs $1,995 flat with SitesInc — 50% to start, 50% at launch. No monthly fee required. Here's what that covers.",
+    date: "2026-12-10",
+  },
+  {
+    slug: "electrician-website-cost-southern-california",
+    title: "How Much Does a Website Cost for an Electrician in Southern California?",
+    description: "A website for an electrician in Southern California costs $1,995 flat with SitesInc — 50% to start, 50% at launch. No monthly fee required. Here's what that covers.",
+    date: "2026-12-10",
+  },
+  {
     slug: "real-small-business-website-needs",
     title:
       "What a Real Small Business Website Actually Needs to Have (And Most Don’t)",

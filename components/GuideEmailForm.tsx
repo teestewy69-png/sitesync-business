@@ -56,6 +56,17 @@ export default function GuideEmailForm({ source }: { source: string }) {
           : "Done. The guide is on its way to your inbox."
       );
       setStatus("success");
+      // Same deferred-mail contract as EmailCapture: without this call no
+      // email is ever sent for a guide signup (found in wiring audit
+      // 2026-12-10). keepalive lets it finish if the visitor moves on.
+      if (data?.id) {
+        fetch("/api/subscribe/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ leadId: data.id }),
+          keepalive: true,
+        }).catch(() => {});
+      }
       trackLead("free_guide_request", { source });
     } catch (err) {
       setStatus("error");

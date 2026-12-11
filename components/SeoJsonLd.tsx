@@ -25,6 +25,14 @@ export default function SeoJsonLd() {
           postalCode: content.footer.address.postalCode,
           addressCountry: content.footer.address.country,
         },
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: "+1-909-323-1575",
+          email: content.footer.email,
+          contactType: "sales",
+          areaServed: "US",
+          availableLanguage: ["English"],
+        },
       },
       {
         "@type": "WebSite",

@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     description: "Everything in the $1,995 SitesInc website build: custom Next.js design, SEO for small business, lead capture, hosting setup and domain connection. 50% to start.",
     url: "/services", images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", title: "Affordable Website Design Services | SitesInc", description: "Everything in the $1,995 SitesInc website build: custom Next.js design, SEO for small business, lead capture, hosting setup and domain connection. 50% to start.", images: [OG_IMAGE] },
 };
 
 export default function ServicesPage() {

@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     alternates: { canonical: url },
     robots: locationRobots(slug),
     openGraph: { title, description, url, type: "website", images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: title, description: description, images: [OG_IMAGE] },
   };
 }
 

@@ -8,6 +8,8 @@ import {
   DEFAULT_PROMPT_TEMPLATE,
   DEFAULT_TARGET_WORDS,
   DEFAULT_TITLE_TEMPLATE,
+  MAX_TARGET_WORDS,
+  MIN_TARGET_WORDS,
   faqToText,
   linesToList,
   sectionsToText,
@@ -471,7 +473,7 @@ export default function CityLaunchPanel({
           <label>Business / website context (only facts stated here can appear as business claims)<textarea value={settings.websiteContent} onChange={(e) => setSettings({ ...settings, websiteContent: e.target.value })} rows={3} className={`${input} mt-1 w-full`} /></label>
           <label className="md:col-span-2">Verified local notes, with sources (optional; the ONLY allowed source for climate, water, soil, housing-age or regulation statements, otherwise the page leaves them out)<textarea value={settings.localFacts} onChange={(e) => setSettings({ ...settings, localFacts: e.target.value })} rows={2} className={`${input} mt-1 w-full`} placeholder="e.g. Mesa water hardness ~ 14 grains/gallon (City of Mesa 2025 Water Quality Report)" /></label>
           <div className="flex flex-wrap items-end gap-3 md:col-span-2">
-            <label>Target words<br /><input type="number" value={settings.targetWordCount} onChange={(e) => setSettings({ ...settings, targetWordCount: Number(e.target.value) })} className={`${input} w-24`} /></label>
+            <label>Target words (min {MIN_TARGET_WORDS})<br /><input type="number" min={MIN_TARGET_WORDS} max={MAX_TARGET_WORDS} value={settings.targetWordCount} onChange={(e) => setSettings({ ...settings, targetWordCount: Number(e.target.value) })} className={`${input} w-24`} /></label>
             <label>Concurrency<br /><input type="number" min={1} max={8} value={settings.concurrency} onChange={(e) => setSettings({ ...settings, concurrency: Number(e.target.value) })} className={`${input} w-20`} /></label>
             <label>Requests / min<br /><input type="number" min={1} max={600} value={settings.requestsPerMinute} onChange={(e) => setSettings({ ...settings, requestsPerMinute: Number(e.target.value) })} className={`${input} w-24`} /></label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={settings.includeFaq} onChange={(e) => setSettings({ ...settings, includeFaq: e.target.checked })} /> Include FAQ</label>

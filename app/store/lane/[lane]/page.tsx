@@ -6,6 +6,7 @@ import StoreJsonLd from "@/components/siteflow/StoreJsonLd";
 import { getPublicProducts } from "@/data/products";
 import { siteflowEnabled } from "@/lib/siteflow/flag";
 import { getLane } from "@/lib/siteflow/lanes";
+import { OG_IMAGE } from "@/lib/og-image";
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +17,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lane: laneSlug } = await params;
   const lane = getLane(laneSlug);
   if (!lane) return { robots: { index: false, follow: false } };
+  const description = `SitesInc guides for ${lane.name}: ${getPublicProducts()
+    .filter((p) => p.lane === lane.slug)
+    .map((p) => p.name)
+    .join(", ")}.`;
   return {
     title: `${lane.name} | SitesInc`,
-    description: `SitesInc guides for ${lane.name}: ${getPublicProducts()
-      .filter((p) => p.lane === lane.slug)
-      .map((p) => p.name)
-      .join(", ")}.`,
+    description,
     alternates: { canonical: `/store/lane/${lane.slug}` },
+    openGraph: {
+      title: `${lane.name} | SitesInc`,
+      description,
+      url: `/store/lane/${lane.slug}`,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${lane.name} | SitesInc`,
+      description,
+      images: [OG_IMAGE],
+    },
     // Open to search and AI (Tony's decision, 2026-11-25): indexed, followed,
     // in the sitemap, and reachable from the store index and product pages.
     robots: { index: true, follow: true },

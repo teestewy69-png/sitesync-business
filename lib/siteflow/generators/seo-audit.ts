@@ -30,6 +30,7 @@ import { crawlablePath, enqueue, isDisallowed, newDiscovery, robotsDisallows } f
 import type { PageAudit } from "@/lib/factory/types";
 import { esc, reportDocument } from "../html";
 import { assertSafeUrl, safeFetchText, UnsafeUrlError } from "../safe-fetch";
+import { factoryCrawlFetch } from "@/lib/crawl/firecrawl-local";
 import { NonRetryableError } from "./errors";
 
 export const SEO_AUDIT_PAGE_LIMIT = 100;
@@ -189,8 +190,10 @@ export async function crawlSite(
   const budgetMs = Math.min(CRAWL_BUDGET_MS, Math.max(5_000, opts.budgetMs ?? CRAWL_BUDGET_MS));
   // Bounded parallelism for the page loop (default 1 = the original sequential crawl) and an
   // optional per-fetch timeout override; both exist so a caller on a short clock can cover a
-  // whole site inside its budget. Every fetch still goes through safeFetchText and its SSRF
-  // guards — concurrency changes scheduling, never the fetch path.
+  // whole site inside its budget. Page fetches go through factoryCrawlFetch (Firecrawl Local
+  // when enabled, safeFetchText fallback; target URLs SSRF-checked either way), while
+  // robots.txt, sitemap.xml, and link probes stay on safeFetchText — plain text and status
+  // codes need no rendering. Concurrency changes scheduling, never the fetch path.
   const concurrency = Math.min(8, Math.max(1, Math.floor(opts.concurrency ?? 1)));
   const fetchTimeoutMs = opts.fetchTimeoutMs && opts.fetchTimeoutMs > 0 ? opts.fetchTimeoutMs : undefined;
   const fetchOpts = fetchTimeoutMs ? { timeoutMs: fetchTimeoutMs } : {};
@@ -200,7 +203,7 @@ export async function crawlSite(
   } catch (err) {
     throw new NonRetryableError(err instanceof UnsafeUrlError ? `Cannot audit that URL: ${err.message}` : "Cannot audit that URL.");
   }
-  const first = await safeFetchText(start.toString(), fetchOpts);
+  const first = await factoryCrawlFetch(start.toString(), fetchOpts);
   if (!first.ok) {
     if (/private|reserved|not allowed|credentials|ports/i.test(first.error)) {
       throw new NonRetryableError(`Cannot audit that URL: ${first.error}`);
@@ -255,7 +258,7 @@ export async function crawlSite(
   // that crosses the deadline still returns everything it managed to fetch.
   while (discovery.queue.length && pages.length < maxPages && Date.now() < deadline) {
     const batch = discovery.queue.splice(0, Math.min(concurrency, maxPages - pages.length));
-    const fetchedBatch = await Promise.all(batch.map((p) => safeFetchText(`${origin}${p}`, fetchOpts)));
+    const fetchedBatch = await Promise.all(batch.map((p) => factoryCrawlFetch(`${origin}${p}`, fetchOpts)));
     for (let i = 0; i < batch.length; i++) {
       const p = batch[i];
       const fetched = fetchedBatch[i];

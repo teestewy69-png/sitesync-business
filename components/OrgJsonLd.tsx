@@ -24,6 +24,14 @@ export default function OrgJsonLd() {
       postalCode: footer.address.postalCode,
       addressCountry: footer.address.country,
     },
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+1-909-323-1575",
+      email: footer.email,
+      contactType: "sales",
+      areaServed: "US",
+      availableLanguage: ["English"],
+    },
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }

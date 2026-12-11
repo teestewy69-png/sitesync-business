@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     url: "/styles",
     images: [OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", title: title, description: description, images: [OG_IMAGE] },
 };
 
 export default function StylesPage() {

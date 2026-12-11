@@ -6,6 +6,7 @@ import ProductImage from "@/components/siteflow/ProductImage";
 import StoreJsonLd from "@/components/siteflow/StoreJsonLd";
 import { getPublicProducts } from "@/data/products";
 import { siteflowEnabled } from "@/lib/siteflow/flag";
+import { OG_IMAGE } from "@/lib/og-image";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,20 @@ export function generateMetadata(): Metadata {
     description:
       "The SitesInc store: Website Monitoring for a site we built for you (1st month free, then $129/mo, cancel anytime) and digital guides for travel, home, family and daily life after 50.",
     alternates: { canonical: "/store" },
+    openGraph: {
+      title: "Store | SitesInc",
+      description:
+        "The SitesInc store: Website Monitoring for a site we built for you (1st month free, then $129/mo, cancel anytime) and digital guides for travel, home, family and daily life after 50.",
+      url: "/store",
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Store | SitesInc",
+      description:
+        "The SitesInc store: Website Monitoring for a site we built for you (1st month free, then $129/mo, cancel anytime) and digital guides for travel, home, family and daily life after 50.",
+      images: [OG_IMAGE],
+    },
     // Open to search and AI (Tony's decision, 2026-11-25): indexed, followed,
     // in the sitemap, and linked from the sitewide footer.
     robots: { index: true, follow: true },

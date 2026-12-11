@@ -17,9 +17,13 @@ import { isSitesincBusiness, sitesincMentionMode, sitesincPromptRules, SITESINC_
 export const DEFAULT_TITLE_TEMPLATE = "{keyword} in {city}, {state}";
 export const DEFAULT_PROMPT_TEMPLATE =
   "Write a helpful, locally-relevant landing page for {keyword} in {city}, {state}. Use a friendly expert tone.";
-export const DEFAULT_TARGET_WORDS = 800;
-export const MIN_TARGET_WORDS = 300;
-export const MAX_TARGET_WORDS = 1500;
+// Tony's production standard (2026-12-08): every article is a minimum of
+// 1,500 words EACH. 1,500 is the floor, never the cap: the default target
+// sits above it so a normal draft clears the floor, and validation and
+// the publish gate both reject anything under it.
+export const DEFAULT_TARGET_WORDS = 1800;
+export const MIN_TARGET_WORDS = 1500;
+export const MAX_TARGET_WORDS = 3000;
 
 export type CityPageSection = { heading: string; body: string };
 export type CityPageFaq = { question: string; answer: string };
@@ -116,11 +120,11 @@ export function systemPrompt(settings: CityPromptSettings, city: CityPromptCity)
     "You are an expert local-SEO content writer. Return ONLY JSON (no prose, no code fences) with this shape:",
     '{"metaDescription": string (120-155 chars), "h1": string, "heroSubhead": string (1 sentence),',
     ' "serviceArea": string (2-3 sentences: name the county, at least two of the nearest cities with their direction, and the distance from the business base if given),',
-    ' "intro": string (2-3 sentences), "sections": [{"heading": string, "body": string}] (4-6 items),',
+    ' "intro": string (2-3 sentences), "sections": [{"heading": string, "body": string}] (5-7 items),',
     ' "localHighlights": [string] (3-5 short, city-specific points), ' +
       (settings.includeFaq ? '"faq": [{"question": string, "answer": string}] (4-5 items), ' : '"faq": [], ') +
       '"ctaHeadline": string, "ctaText": string (1-2 sentences)}',
-    `Write about ${wc} words in total (at least ${Math.round(wc * 0.85)}; section bodies are 2 short paragraphs each), localized to ${city.name}, ${city.state}, targeting the keyword '${kw}'.`,
+    `Write about ${wc} words in total and never fewer than ${MIN_TARGET_WORDS} words: this is a full in-depth article, not a summary. Section bodies carry the length (3-4 substantial paragraphs each, separated by blank lines), localized to ${city.name}, ${city.state}, targeting the keyword '${kw}'.`,
     "Address the competitor gaps provided and reflect the business/website context.",
     "Plain text inside every string: no HTML, no markdown headings. Separate paragraphs inside a section body with a blank line; a list item may start with '- '.",
     "",
@@ -356,7 +360,12 @@ export function parseCityPageReply(
   if (!content.metaDescription) problems.push("no meta description");
   if (!content.intro) problems.push("no intro");
   const words = contentWordCount(content);
-  const minWords = Math.round(clampTargetWords(settings.targetWordCount) * (opts.minWordsRatio ?? 0.5));
+  // The 1,500-word floor is absolute (Tony's standard); a higher target
+  // never lowers it and opts.minWordsRatio can only raise it.
+  const minWords = Math.max(
+    MIN_TARGET_WORDS,
+    Math.round(clampTargetWords(settings.targetWordCount) * (opts.minWordsRatio ?? 0))
+  );
   if (words < minWords) problems.push(`${words} words (< ${minWords})`);
   const all = contentText(content);
   if (/\{(city|state|keyword)\}/i.test(all)) problems.push("unfilled placeholder");
