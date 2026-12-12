@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/firecrawl-proof.mjs && next build",
+    "firecrawl:proof": "node scripts/firecrawl-proof.mjs",
     "start": "next start",
     "lint": "eslint",
     "city-launch": "node --env-file=.env.local scripts/city-launch/run-standalone.mjs",
