@@ -11,6 +11,7 @@ import {
 } from "@/lib/store";
 import { asNonEmptyString, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/validate";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { emitFactoryEvent } from "@/lib/n8n/handoffs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -178,6 +179,13 @@ export async function POST(req: NextRequest) {
     // fallback raced it; all proven live 2026-11-23). The lead's
     // notificationState records the real send outcome.
 
+    if (!existing) {
+      void emitFactoryEvent(
+        "lead.created",
+        { leadId: lead.id, projectId: projectId || null, source: "checklist", email },
+        { idempotencyKey: lead.id }
+      );
+    }
     return NextResponse.json({ ok: true, id: lead.id, projectId, reused: Boolean(existing) });
   } catch (err) {
     console.error(
