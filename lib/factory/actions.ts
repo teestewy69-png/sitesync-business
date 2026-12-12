@@ -1,4 +1,5 @@
 import { newId } from "@/lib/store";
+import { emitFactoryEvent } from "@/lib/n8n/handoffs";
 import {
   applyConfigToProject,
   buildClientConfig,
@@ -110,6 +111,11 @@ export async function applyFactoryAction(
       });
       return current;
     });
+    void emitFactoryEvent(
+      "article.ready_for_review",
+      { slug, wordCount: wordCount(written.body) },
+      { idempotencyKey: `${slug}:${wordCount(written.body)}` }
+    );
     return { ok: true, workspace };
   }
 

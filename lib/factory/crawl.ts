@@ -5,6 +5,7 @@ import { gscConfigured } from "./search-console";
 import { newId, storeWritable } from "@/lib/store";
 import { PRODUCTION_ORIGIN } from "./pipeline";
 import { crawlSiteForSeo } from "./seo-crawler";
+import { emitFactoryEvent } from "@/lib/n8n/handoffs";
 import { factoryCrawlFetch } from "@/lib/crawl/firecrawl-local";
 import type {
   BaselineSnapshot,
@@ -327,7 +328,7 @@ export async function captureBaseline(opts?: {
 
   const allInternal = pageInventory.flatMap((p) => p.internalLinks);
 
-  return {
+  const snapshot: BaselineSnapshot = {
     id: newId("base"),
     projectId: siteId,
     siteId,
@@ -396,6 +397,18 @@ export async function captureBaseline(opts?: {
     screenshots: [],
     secretsRedacted: true,
   };
+  void emitFactoryEvent(
+    "crawl.completed",
+    {
+      snapshotId: snapshot.id,
+      siteId,
+      origin,
+      pages: pageInventory.length,
+      brokenLinks: brokenLinks.length,
+    },
+    { idempotencyKey: snapshot.id }
+  );
+  return snapshot;
 }
 
 
