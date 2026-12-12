@@ -203,6 +203,21 @@ test("handleGiveawayEntry: a different email is a different entrant", async () =
   assert.equal(leads.length, 2);
 });
 
+test("handleGiveawayEntry: entry also creates one linked factory project, duplicates reuse it", async () => {
+  const first = await giveaway.handleGiveawayEntry({ email: "factory@example.com" });
+  assert.equal(first.body.ok, true);
+  const lead = (await store.listLeads()).find((l) => l.email === "factory@example.com");
+  const project = await store.findProjectByLeadId(lead.id);
+  assert.ok(project, "giveaway entry must create a factory project");
+  assert.equal(project.source, "giveaway");
+  assert.equal(lead.projectId, project.id);
+  assert.equal(lead.linkageState, "linked");
+  const again = await giveaway.handleGiveawayEntry({ email: "factory@example.com" });
+  assert.equal(again.body.ok, true);
+  const projects = (await store.listProjects()).filter((p) => p.leadId === lead.id);
+  assert.equal(projects.length, 1, "duplicate entry must not create a second factory project");
+});
+
 /* --------------------------------- route --------------------------------- */
 
 function fakeRequest(body) {

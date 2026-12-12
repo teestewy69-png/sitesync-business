@@ -9,6 +9,7 @@ import type {
 import { STAGE_DEFS, emptyStage } from "./pipeline";
 import type { ClientBuildConfig } from "./client-config";
 import { getClientTemplate, templatePagesFor } from "./client-templates";
+import { pageLengthTarget } from "./client-checks";
 
 function place(parts: string[]): string {
   return parts.filter(Boolean).join(", ");
@@ -174,9 +175,9 @@ export function seedClientBriefs(config: ClientBuildConfig): ContentBrief[] {
         searchIntent: `${page.purpose} for ${config.businessName} (${niche}, ${loc}).`,
         competitorUrls: [],
         wordCountGuidance: {
-          min: 500,
-          max: 1100,
-          note: "Guidance only. Completeness beats hitting a number. No ranking promises.",
+          min: pageLengthTarget(page.slug).min,
+          max: pageLengthTarget(page.slug).max,
+          note: "Full pages are articles: 1,500-word floor, 3,000 cap. Contact/legal pages keep their shorter window. No ranking promises.",
         },
         headings: clientBriefHeadings(config, page.slug, loc),
         recurringTopics: [

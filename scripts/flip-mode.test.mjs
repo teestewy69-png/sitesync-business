@@ -13,7 +13,7 @@ process.env.SITESINC_STORE = "local";
 const assert = (await import("node:assert/strict")).default;
 const { default: test } = await import("node:test");
 const { buildClientConfig, parseIntakeHints } = await import("../lib/factory/client-config.ts");
-const { checkContentLength, lengthTarget, MAX_ARTICLE_WORDS } = await import("../lib/factory/content-length.ts");
+const { articleLengthTarget, checkContentLength, lengthTarget, DEFAULT_ARTICLE_LENGTH, MAX_ARTICLE_WORDS, MIN_ARTICLE_WORDS } = await import("../lib/factory/content-length.ts");
 const { FLIP_STAGE_DEFS } = await import("../lib/factory/pipeline.ts");
 const M = await import("../lib/factory/flip/model.ts");
 const P = await import("../lib/factory/flip/presets.ts");
@@ -42,13 +42,21 @@ test("flip stage defs are in order traffic, content, monetization, data_recordin
   assert.deepEqual(M.FLIP_STAGE_ORDER, FLIP_STAGE_DEFS.map((s) => s.key));
 });
 
-test("content length: general target window capped at 1,500 words with min/max checks", () => {
-  assert.equal(MAX_ARTICLE_WORDS, 1500);
-  assert.deepEqual(lengthTarget({ max: 5000 }), { min: 900, target: 1500, max: 1500 });
-  assert.equal(checkContentLength(words(1200)).status, "ok");
-  assert.equal(checkContentLength(words(300)).status, "too_short");
-  assert.equal(checkContentLength(words(1600)).status, "too_long");
+test("content length: articles are 1,500-word floor / 1,800 target / 3,000 cap (Tony settled spec)", () => {
+  assert.equal(MIN_ARTICLE_WORDS, 1500);
+  assert.equal(MAX_ARTICLE_WORDS, 3000);
+  assert.deepEqual(DEFAULT_ARTICLE_LENGTH, { min: 1500, target: 1800, max: 3000 });
+  assert.deepEqual(lengthTarget({ max: 5000 }), { min: 1500, target: 1800, max: 3000 });
+  assert.equal(checkContentLength(words(1200)).status, "too_short");
+  assert.equal(checkContentLength(words(1600)).status, "ok");
+  assert.equal(checkContentLength(words(1800)).status, "ok");
+  assert.equal(checkContentLength(words(3100)).status, "too_long");
   assert.equal(checkContentLength("<p>one two</p> ## three").words, 3);
+  // Explicit short windows (contact/legal) are preserved, not forced to 1,500.
+  assert.deepEqual(lengthTarget({ min: 250, target: 600, max: 1500 }), { min: 250, target: 600, max: 1500 });
+  // Stored old brief/state windows normalize up to the settled article spec.
+  assert.deepEqual(articleLengthTarget({ min: 900, max: 1500 }), { min: 1500, target: 1800, max: 3000 });
+  assert.deepEqual(articleLengthTarget({ min: 2000, max: 3500 }), { min: 2000, target: 2300, max: 3000 });
 });
 
 test("traffic stage plans city pages, calculators and guides; flags missing AI key", () => {
@@ -65,7 +73,7 @@ test("traffic stage plans city pages, calculators and guides; flags missing AI k
 test("content stage enforces the word window per article", () => {
   let s = M.runTrafficStage(fresh(), [], { cityLaunchReady: true });
   const [a, b, c] = s.traffic.contentPlan;
-  s = M.runContentStage(s, { [a.slug]: words(1000), [b.slug]: words(1700), [c.slug]: words(100) });
+  s = M.runContentStage(s, { [a.slug]: words(1800), [b.slug]: words(3100), [c.slug]: words(1000) });
   const by = Object.fromEntries(s.articles.map((x) => [x.slug, x.status]));
   assert.equal(by[a.slug], "ok");
   assert.equal(by[b.slug], "too_long");
@@ -195,15 +203,16 @@ function fakeFetch(replies) {
 test("flip writer: factory LLM writes the page, repairs length + leaks, result is a draft pending approval", async () => {
   const s = M.runTrafficStage(fresh(), [], { cityLaunchReady: true });
   const env = { LLM_BASE_URL: "http://127.0.0.1:11434/v1", LLM_MODEL: "qwen3.8:latest" };
-  const f = fakeFetch([`<think>x</think># Short\n${words(200)} NBA props`, `# ARV\n${words(1100)}`]);
+  const f = fakeFetch([`<think>x</think># Short\n${words(200)} NBA props`, `# ARV\n${words(1800)}`]);
   const g = await W.generateFlipPage(s, s.traffic.toolPages[0], { env, fetchImpl: f });
   assert.equal(f.calls[0].url, "http://127.0.0.1:11434/v1/chat/completions");
   assert.equal(f.calls[0].body.model, "qwen3.8:latest");
+  assert.match(f.calls[0].body.messages[1].content, /between 1500 and 3000 words/);
   assert.match(f.calls[1].body.messages.at(-1).content, /expand it/);
   assert.match(f.calls[1].body.messages.at(-1).content, /NBA/);
   assert.equal(g.attempts, 2);
   assert.equal(g.status, "pending_approval");
-  assert.ok(g.words >= 900 && g.words <= 1500);
+  assert.ok(g.words >= 1500 && g.words <= 3000);
   assert.deepEqual(W.contentLeaks("Built by Sitesinc for PropCheck"), ["PropCheck", "Sitesinc"]);
   const bad = W.revalidateGenerated(s, { ...g, body: `${words(1000)} prop bets`, status: "pending_approval" });
   assert.equal(bad.status, "needs_fix");
@@ -217,7 +226,7 @@ test("flip import + approval actions revalidate drafts; content stage uses gener
   const st = (await applyFactoryAction("flip-run-stage", { projectId: id, stage: "monetization" })).flip;
   const guide = st.traffic.contentPlan[0];
   const pages = [
-    { slug: guide.slug, path: guide.path, kind: "guide", title: guide.title, body: words(1000), status: "pending_approval", leaks: [], model: "qwen3.8:latest" },
+    { slug: guide.slug, path: guide.path, kind: "guide", title: guide.title, body: words(1800), status: "pending_approval", leaks: [], model: "qwen3.8:latest" },
     { slug: "x", path: "/x", kind: "guide", title: "x", body: words(50), status: "pending_approval", leaks: [], model: "m" },
   ];
   const imp = await applyFactoryAction("flip-import-generated", { projectId: id, pages: JSON.stringify(pages) });

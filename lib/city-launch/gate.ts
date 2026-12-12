@@ -11,19 +11,22 @@
  * Pure + erasable TypeScript so `node --test` can import it.
  */
 import type { CityDraft, GateResult } from "./job";
-import { contentText, countWords, MIN_TARGET_WORDS } from "./prompts";
+import { contentText, countWords, MAX_TARGET_WORDS, MIN_TARGET_WORDS } from "./prompts";
 import { describeIssues, findHonestyIssues, isBaseCity, type HonestyGeo } from "./honesty";
 import { checkUniqueness, DEFAULT_BLOCK_THRESHOLD, DEFAULT_WARN_THRESHOLD } from "./similarity";
 
 export { BUSINESS_CLAIMS, findHonestyIssues, unsupportedClaims } from "./honesty";
 
 // Same 1,500-word floor the writer targets: a city page under it cannot publish.
+// Same 3,000-word cap: a city page over it cannot publish either.
 export const MIN_PUBLISH_WORDS = MIN_TARGET_WORDS;
+export const MAX_PUBLISH_WORDS = MAX_TARGET_WORDS;
 
 export type GateOptions = {
   blockThreshold?: number;
   warnThreshold?: number;
   minWords?: number;
+  maxWords?: number;
   baseCity?: string;
   baseState?: string;
   /** Coordinates of the page city, the base and its nearest cities, for the distance/direction check. */
@@ -60,6 +63,7 @@ export function ownMaskTerms(draft: Pick<CityDraft, "city">): string[] {
 export function evaluateGate(drafts: CityDraft[], opts: GateOptions = {}): Map<string, GateResult> {
   const now = opts.now || new Date().toISOString();
   const minWords = opts.minWords ?? MIN_PUBLISH_WORDS;
+  const maxWords = opts.maxWords ?? MAX_PUBLISH_WORDS;
   const live = drafts.filter((d) => d.status !== "rejected");
   const globalTerms = new Set<string>();
   for (const d of live) {
@@ -91,6 +95,10 @@ export function evaluateGate(drafts: CityDraft[], opts: GateOptions = {}): Map<s
     if (words < minWords) {
       status = "block";
       reasons.push(`Thin page: ${words} words (< ${minWords}).`);
+    }
+    if (words > maxWords) {
+      status = "block";
+      reasons.push(`Over-length page: ${words} words (> ${maxWords}). Tighten it into the window.`);
     }
     if (countMentions(text, d.city.name) < 2) {
       status = "block";

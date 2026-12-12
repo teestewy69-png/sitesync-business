@@ -15,7 +15,7 @@ import {
   LlmError,
   type ChatMessage,
 } from "@/lib/city-launch/llm";
-import { checkContentLength, type ContentLengthCheck } from "./content-length";
+import { articleLengthTarget, checkContentLength, type ContentLengthCheck, type ContentLengthTarget } from "./content-length";
 import { analyzeCompetitors, competitorPromptBlock } from "./flip/competitors";
 import type { ContentBrief } from "./types";
 
@@ -63,7 +63,7 @@ function systemPrompt(): string {
   ].join("\n");
 }
 
-function userPrompt(brief: ContentBrief, target: number): string {
+function userPrompt(brief: ContentBrief, target: ContentLengthTarget): string {
   const lines = [
     `Write the page "${brief.title}" (path /${brief.slug}).`,
     "",
@@ -83,7 +83,7 @@ function userPrompt(brief: ContentBrief, target: number): string {
   }
   lines.push(
     "",
-    `Length: between ${brief.wordCountGuidance.min} and ${brief.wordCountGuidance.max} words (aim for about ${target}). Count carefully.`
+    `Length: between ${target.min} and ${target.max} words (aim for about ${target.target}; never fewer than ${target.min}). Count carefully.`
   );
   return lines.join("\n");
 }
@@ -109,11 +109,9 @@ export async function writeFromBrief(
       "No writing key configured. Set OPENROUTER_API_KEY (or another provider key) — the writer will not fake copy without one."
     );
   }
-  const target = {
-    min: brief.wordCountGuidance.min,
-    max: brief.wordCountGuidance.max,
-    target: Math.round((brief.wordCountGuidance.min + brief.wordCountGuidance.max) / 2),
-  };
+  // Stored briefs may still carry an old sub-floor window; the settled
+  // article spec (1,500 floor / 3,000 cap) governs every draft.
+  const target = articleLengthTarget(brief.wordCountGuidance);
   const competitors = await analyzeCompetitors(brief.title, {
     env,
     fetchImpl: opts.competitorFetch as never,
@@ -124,7 +122,7 @@ export async function writeFromBrief(
   const research = competitorPromptBlock(competitors);
   const messages: ChatMessage[] = [
     { role: "system", content: systemPrompt() },
-    { role: "user", content: userPrompt(brief, target.target) },
+    { role: "user", content: userPrompt(brief, target) },
   ];
   if (research) messages[1] = { role: "user", content: `${messages[1].content}\n\n${research}` };
 

@@ -6,6 +6,7 @@ import StagingBanner from "@/components/StagingBanner";
 import SitesincTicker from "@/components/SitesincTicker";
 import EngagementWidget from "@/components/EngagementWidget";
 import AuditTab from "@/components/AuditTab";
+import SitewideEmailCapture from "@/components/SitewideEmailCapture";
 import HideOnClientSite from "@/components/HideOnClientSite";
 import {
   isStagingEnv,
@@ -73,11 +74,16 @@ export default function RootLayout({
         {/* Stationary giveaway ticker — site-wide on SitesInc's own pages,
             hidden on client sites by HideOnClientSite (Tony, 2026-11-27). */}
         <SitesincTicker />
+        {/* Standalone email capture visible on every public page, outside
+            the widget (Tony, 2026-12-11 corrected spec). HideOnClientSite
+            keeps it off /app, client previews, and client domains. */}
+        <HideOnClientSite>
+          <SitewideEmailCapture />
+        </HideOnClientSite>
         {children}
-        {/* Email+phone engagement widget on EVERY public page (Tony,
-            2026-12-11: "I need it on every page. I want it visible.").
-            HideOnClientSite keeps it off the factory workshop (/app),
-            client previews, and client domains. */}
+        {/* Email+phone engagement widget on every public page; its own
+            email capture stays inside the widget for visitors who click
+            it, alongside the standalone capture above. */}
         <HideOnClientSite>
           <EngagementWidget />
           {/* Exactly one free-audit tab per page (Tony, 2026-12-11). */}

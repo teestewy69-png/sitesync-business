@@ -86,3 +86,24 @@ test("widget captures email AND phone with call/text consent, stored on lead", (
   assert.match(subscribe, /normalizePhone\(body\?\.phone\)/);
   assert.match(subscribe, /phone: phone \|\| undefined/);
 });
+
+test("standalone email capture in root layout, widget capture retained, one audit tab", () => {
+  const layout = read("app/layout.tsx");
+  assert.match(layout, /<SitewideEmailCapture \/>/);
+  assert.equal((layout.match(/<SitewideEmailCapture \/>/g) || []).length, 1);
+  assert.equal((layout.match(/<AuditTab \/>/g) || []).length, 1);
+  assert.equal((layout.match(/<EngagementWidget \/>/g) || []).length, 1);
+  const capture = read("components/SitewideEmailCapture.tsx");
+  assert.match(capture, /type="email"/);
+  assert.doesNotMatch(capture, /type="tel"/);
+  assert.match(capture, /\/api\/subscribe/);
+  assert.match(capture, /sitewide_email_capture/);
+  assert.match(capture, /trackLead\("sitewide_email_capture"/);
+  assert.match(capture, /data-sitewide-email-capture/);
+  // Widget keeps its own email+phone capture for visitors who click it.
+  const widget = read("components/EngagementWidget.tsx");
+  assert.match(widget, /type="email"/);
+  assert.match(widget, /type="tel"/);
+  // Subscribe accepts the email-only standalone capture source.
+  assert.match(read("app/api/subscribe/route.ts"), /sitewide_email_capture/);
+});

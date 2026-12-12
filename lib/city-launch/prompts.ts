@@ -124,7 +124,7 @@ export function systemPrompt(settings: CityPromptSettings, city: CityPromptCity)
     ' "localHighlights": [string] (3-5 short, city-specific points), ' +
       (settings.includeFaq ? '"faq": [{"question": string, "answer": string}] (4-5 items), ' : '"faq": [], ') +
       '"ctaHeadline": string, "ctaText": string (1-2 sentences)}',
-    `Write about ${wc} words in total and never fewer than ${MIN_TARGET_WORDS} words: this is a full in-depth article, not a summary. Section bodies carry the length (3-4 substantial paragraphs each, separated by blank lines), localized to ${city.name}, ${city.state}, targeting the keyword '${kw}'.`,
+    `Write about ${wc} words in total, never fewer than ${MIN_TARGET_WORDS} words and never more than ${MAX_TARGET_WORDS} words: this is a full in-depth article, not a summary. Section bodies carry the length (3-4 substantial paragraphs each, separated by blank lines), localized to ${city.name}, ${city.state}, targeting the keyword '${kw}'.`,
     "Address the competitor gaps provided and reflect the business/website context.",
     "Plain text inside every string: no HTML, no markdown headings. Separate paragraphs inside a section body with a blank line; a list item may start with '- '.",
     "",
@@ -367,6 +367,7 @@ export function parseCityPageReply(
     Math.round(clampTargetWords(settings.targetWordCount) * (opts.minWordsRatio ?? 0))
   );
   if (words < minWords) problems.push(`${words} words (< ${minWords})`);
+  if (words > MAX_TARGET_WORDS) problems.push(`${words} words (> ${MAX_TARGET_WORDS})`);
   const all = contentText(content);
   if (/\{(city|state|keyword)\}/i.test(all)) problems.push("unfilled placeholder");
   if (!new RegExp(city.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(all)) problems.push("city name never mentioned");

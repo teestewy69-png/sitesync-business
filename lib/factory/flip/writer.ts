@@ -1,11 +1,12 @@
 /**
  * Flip content writer: the factory (not a person) writes guide + calculator page copy through the configured
  * LLM (local Ollama via LLM_BASE_URL/LLM_MODEL, hosted keys as fallback). Every page is length-checked
- * (900-1,500 words) and leak-checked, with up to two repair passes. Output is a draft pending approval.
+ * (1,500-word floor, 1,800 target, 3,000 cap) and leak-checked, with up to two repair passes
+ * (expand under the floor, tighten over the cap). Output is a draft pending approval.
  */
 import { readFileSync } from "node:fs";
 import { chatCompletion, resolveLlmProvider, type ChatMessage } from "@/lib/city-launch/llm";
-import { checkContentLength, type ContentLengthCheck } from "../content-length";
+import { articleLengthTarget, checkContentLength, type ContentLengthCheck } from "../content-length";
 import type { FlipState, PlannedPage } from "./model";
 import type { CityPageContent } from "@/lib/city-launch/prompts";
 import { flipPresetFor } from "./presets";
@@ -55,14 +56,14 @@ function systemPrompt(state: FlipState): string {
   ].join("\n");
 }
 
-function userPrompt(state: FlipState, page: PlannedPage, min: number, max: number): string {
+function userPrompt(state: FlipState, page: PlannedPage, min: number, max: number, target: number): string {
   const calc = flipPresetFor(state.niche).calculators.find((c) => c.slug === page.slug);
   const what = page.kind === "city"
     ? `a city flip-market page titled "${page.title}" (path ${page.path}) for people considering flipping houses there. Cover: how to research the local market (public sources such as Zillow Research, FHFA HPI, Census, county records, local MLS via an agent), how to evaluate neighborhoods, typical rehab considerations for the area's housing stock in general terms, financing options (hard money, private money), permits and local rules to check with the city/county, and a step-by-step first-flip checklist. Do not state specific local prices, rents, days-on-market or growth numbers; tell the reader where to look them up. Link to the site's calculators as [ARV Calculator](/tools/arv-calculator) and [70% Rule Calculator](/tools/70-percent-rule-calculator).`
     : calc
     ? `the explainer copy for the "${calc.title}" calculator page (path ${page.path}). Inputs: ${calc.inputs.join(", ")}. Formula: ${calc.formula}. Explain what it calculates, each input, how to read the result, a worked Example with hypothetical numbers, common mistakes, and when to talk to a lender.`
     : `a guide titled "${page.title}" (path ${page.path}). Include where relevant a link suggestion to one of the site's calculators written as [Calculator name](/tools/slug).`;
-  return `Write ${what}\nLength: between ${min} and ${max} words (aim for about ${Math.round((min + max) / 2)}). Count carefully.`;
+  return `Write ${what}\nLength: between ${min} and ${max} words (aim for about ${target}; never fewer than ${min}). Count carefully.`;
 }
 
 export async function generateFlipPage(
@@ -72,10 +73,11 @@ export async function generateFlipPage(
 ): Promise<GeneratedPage> {
   const resolved = resolveLlmProvider(opts.env || process.env);
   if (!resolved) throw new Error("No LLM configured (set LLM_BASE_URL + LLM_MODEL for Ollama, or a hosted key).");
-  const { min, max } = state.contentTarget;
+  const contentTarget = articleLengthTarget(state.contentTarget);
+  const { min, max, target } = contentTarget;
   const messages: ChatMessage[] = [
     { role: "system", content: systemPrompt(state) },
-    { role: "user", content: userPrompt(state, page, min, max) },
+    { role: "user", content: userPrompt(state, page, min, max, target) },
   ];
   const precomputed = opts.competitors !== undefined ? opts.competitors : loadCompetitorFile(opts.env || process.env)[page.slug];
   const competitors = precomputed !== undefined ? precomputed : await analyzeCompetitors(competitorKeyword(page), { env: opts.env || process.env, fetchImpl: opts.competitorFetch as never, manualUrls: (page as { competitorUrls?: string[] }).competitorUrls });
@@ -95,7 +97,7 @@ export async function generateFlipPage(
     });
     body = reply.content.replace(/^```(?:markdown|md)?\s*|\s*```$/g, "").trim();
     model = reply.model;
-    const check = checkContentLength(body, state.contentTarget);
+    const check = checkContentLength(body, contentTarget);
     const leaks = contentLeaks(body);
     if (check.status === "ok" && !leaks.length) break;
     if (attempts >= 3) break;
@@ -106,7 +108,7 @@ export async function generateFlipPage(
     ].filter(Boolean).join(" ");
     messages.push({ role: "assistant", content: body }, { role: "user", content: `${fix} Output the full revised page markdown only.` });
   }
-  const check = checkContentLength(body, state.contentTarget);
+  const check = checkContentLength(body, contentTarget);
   const leaks = contentLeaks(body);
   return {
     slug: page.slug, path: page.path, kind: page.kind === "calculator" ? "calculator" : page.kind === "city" ? "city" : "guide",
@@ -134,7 +136,7 @@ export function competitorKeyword(page: PlannedPage): string {
 
 /** Validate an imported page (e.g. generated on Tony's PC) with the same rules; never trusts the sender's verdict. */
 export function revalidateGenerated(state: FlipState, page: GeneratedPage): GeneratedPage {
-  const check = checkContentLength(page.body, state.contentTarget);
+  const check = checkContentLength(page.body, articleLengthTarget(state.contentTarget));
   const leaks = contentLeaks(`${page.title}\n${page.body}`);
   return { ...page, words: check.words, check, leaks, status: check.status === "ok" && !leaks.length ? "pending_approval" : "needs_fix" };
 }

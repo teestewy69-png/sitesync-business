@@ -4,10 +4,10 @@
  */
 import { checkContentLength, type ContentLengthCheck, type ContentLengthTarget } from "./content-length";
 
-/** Full content pages get 900-1500 words; contact / legal pages are short by nature. */
+/** Full content pages are articles: 1,500-word floor, 1,800 target, 3,000 cap. Contact / legal pages are short by nature and keep their shorter window. */
 export function pageLengthTarget(slug: string): ContentLengthTarget {
   if (/^(contact|privacy|terms|thank-you|legal)/.test(slug)) return { min: 250, target: 600, max: 1500 };
-  return { min: 900, target: 1200, max: 1500 };
+  return { min: 1500, target: 1800, max: 3000 };
 }
 
 export function checkPageLength(slug: string, body: string): ContentLengthCheck {

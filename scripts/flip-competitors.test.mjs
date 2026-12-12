@@ -51,7 +51,7 @@ test("writer feeds competitor analysis into the LLM prompt and stores it on the 
   const llmFetch = async (_u, init) => { sent = JSON.parse(init.body).messages.map((m) => m.content).join("\n");
     const j = { model: "fake", choices: [{ message: { content: "# ARV\n\n" + "good words here ".repeat(400) } }] };
     return { ok: true, status: 200, headers: new Headers(), json: async () => j, text: async () => JSON.stringify(j) }; };
-  const state = { niche: "house flipping / real-estate investing", businessName: "FlipRadar", domain: "flipradar.co", contentTarget: { min: 900, max: 1500 } };
+  const state = { niche: "house flipping / real-estate investing", businessName: "FlipRadar", domain: "flipradar.co", contentTarget: { min: 1500, target: 1800, max: 3000 } };
   const page = { slug: "arv-calculator", path: "/tools/arv-calculator", kind: "calculator", title: "ARV Calculator" };
   const g = await W.generateFlipPage(state, page, { env: { LLM_BASE_URL: "http://x/v1", LLM_MODEL: "m" }, fetchImpl: llmFetch, competitors: a });
   assert.match(sent, /Competitor research for "ARV Calculator"/); assert.match(sent, /a\.com: thin content/);

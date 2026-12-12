@@ -70,7 +70,7 @@ export type SeededClientPage = {
 
 export type ClientProject = {
   id: string;
-  source: "inquiry" | "subscribe" | "factory_intake";
+  source: "inquiry" | "subscribe" | "factory_intake" | "free_audit" | "free_book" | "giveaway";
   createdAt: string;
   label: string;
   leadId?: string;

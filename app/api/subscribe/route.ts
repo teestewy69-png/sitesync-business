@@ -45,7 +45,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const name = asNonEmptyString(body?.name, 120);
+    const captureSource = asNonEmptyString(body?.source, 60);
+    const emailOnlyCapture = captureSource === "sitewide_email_capture";
+    const name =
+      asNonEmptyString(body?.name, 120) || (emailOnlyCapture ? "Email subscriber" : "");
     const email = normalizeEmail(body?.email);
     const privacy = asFlag(body?.privacy);
     const monitoringInterest = asFlag(body?.monitoring);
