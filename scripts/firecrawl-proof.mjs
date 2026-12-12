@@ -18,7 +18,25 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 
-const target = process.argv[2] || "https://sitesinc.co/";
+// Explicit crawl parameters (Tony, 2026-12-11: give Firecrawl parameters).
+// Override: node scripts/firecrawl-proof.mjs url1,url2  or env
+// FIRECRAWL_PROOF_URLS / FIRECRAWL_PROOF_FORMATS / FIRECRAWL_PROOF_LIMIT.
+const PARAMS = {
+  urls: (process.argv[2] || process.env.FIRECRAWL_PROOF_URLS ||
+    "https://sitesinc.co/,https://sitesinc.co/packages,https://sitesinc.co/giveaway")
+    .split(",").map((s) => s.trim()).filter(Boolean),
+  formats: (process.env.FIRECRAWL_PROOF_FORMATS || "markdown,links,html")
+    .split(",").map((s) => s.trim()).filter(Boolean),
+  onlyMainContent: false,
+  timeoutMs: 60000,
+  limit: Number(process.env.FIRECRAWL_PROOF_LIMIT || 3),
+};
+PARAMS.urls = PARAMS.urls.slice(0, PARAMS.limit);
+console.log(`[firecrawl-proof] parameters: ${JSON.stringify(PARAMS)}`);
+if (process.env.NETLIFY) {
+  console.log("[firecrawl-proof] Netlify build: skipping (no Docker there); proof runs on GitHub.");
+  process.exit(0);
+}
 const image = "sitesinc/firecrawl-local:0.1.1";
 const name = "sitesinc-firecrawl-proof";
 const token = randomBytes(32).toString("hex");
@@ -57,34 +75,36 @@ try {
   }
   if (!healthy) throw new Error("Firecrawl Local never became healthy");
 
-  console.log(`[firecrawl-proof] scraping ${target} through Firecrawl Local…`);
-  const res = await fetch(`${base}/v2/scrape`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      url: target,
-      formats: ["html", "markdown", "links"],
-      onlyMainContent: false,
-      timeout: 60000,
-    }),
-    signal: AbortSignal.timeout(90000),
-  });
-  const body = await res.json().catch(() => null);
-  const data = body?.data ?? {};
-  const markdown = typeof data.markdown === "string" ? data.markdown : "";
-  const html = typeof data.html === "string" ? data.html : "";
-  const links = Array.isArray(data.links) ? data.links : [];
-  const meta = data.metadata ?? {};
-  const words = markdown.split(/\s+/).filter(Boolean).length;
-  console.log(`[firecrawl-proof] success=${body?.success} title=${JSON.stringify(meta.title ?? "")} statusCode=${meta.statusCode ?? null}`);
-  console.log(`[firecrawl-proof] markdown_words=${words} html_bytes=${html.length} links=${links.length}`);
-  if (body?.success !== true || words < 50 || !html) {
-    throw new Error("Firecrawl Local returned no real content");
+  let failures = 0;
+  for (const target of PARAMS.urls) {
+    console.log(`[firecrawl-proof] scraping ${target} formats=${PARAMS.formats.join("+")} onlyMainContent=${PARAMS.onlyMainContent} timeout=${PARAMS.timeoutMs}ms`);
+    const res = await fetch(`${base}/v2/scrape`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        url: target,
+        formats: PARAMS.formats,
+        onlyMainContent: PARAMS.onlyMainContent,
+        timeout: PARAMS.timeoutMs,
+      }),
+      signal: AbortSignal.timeout(90000),
+    });
+    const body = await res.json().catch(() => null);
+    const data = body?.data ?? {};
+    const markdown = typeof data.markdown === "string" ? data.markdown : "";
+    const html = typeof data.html === "string" ? data.html : "";
+    const links = Array.isArray(data.links) ? data.links : [];
+    const meta = data.metadata ?? {};
+    const words = markdown.split(/\s+/).filter(Boolean).length;
+    console.log(`[firecrawl-proof] url=${target} http=${res.status} success=${body?.success} title=${JSON.stringify(meta.title ?? "")} statusCode=${meta.statusCode ?? null}`);
+    console.log(`[firecrawl-proof] url=${target} markdown_words=${words} markdown_chars=${markdown.length} html_bytes=${html.length} links=${links.length} error=${JSON.stringify(body?.error ?? meta.error ?? "")}`);
+    if (body?.success !== true || words < 50) failures++;
   }
-  console.log("[firecrawl-proof] CRAWL OK: real content returned through Firecrawl Local");
+  if (failures) throw new Error(`${failures}/${PARAMS.urls.length} proof scrapes returned no real content`);
+  console.log(`[firecrawl-proof] CRAWL OK: ${PARAMS.urls.length} pages returned real content through Firecrawl Local`);
 } catch (err) {
   console.error(`[firecrawl-proof] FAIL: ${err instanceof Error ? err.message : err}`);
   spawnSync("docker", ["logs", name], { stdio: "inherit" });
