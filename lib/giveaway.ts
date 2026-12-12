@@ -69,6 +69,19 @@ export async function handleGiveawayEntry(
       details: "Website giveaway entry",
     }));
 
+  // Same factory wiring as subscribe, idempotent on duplicate entries.
+  const { ensureLeadFactoryProject } = await import("@/lib/factory/intake");
+  const projectId = await ensureLeadFactoryProject({
+    source: "giveaway",
+    label: "Website giveaway entry",
+    leadId: lead.id,
+    extras: {
+      name: lead.name,
+      email,
+      details: "Website giveaway entry",
+    },
+  });
+
   if (existing?.notificationState === "sent") {
     return { status: 200, body: { ok: true, id: lead.id, duplicate: true } };
   }
@@ -91,7 +104,7 @@ export async function handleGiveawayEntry(
   if (!existing) {
     void emitFactoryEvent(
       "giveaway.entry",
-      { leadId: lead.id, email, source: GIVEAWAY_SOURCE },
+      { leadId: lead.id, projectId: projectId || null, email, source: GIVEAWAY_SOURCE },
       { idempotencyKey: lead.id }
     );
   }

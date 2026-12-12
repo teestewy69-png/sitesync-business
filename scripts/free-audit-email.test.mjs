@@ -23,6 +23,12 @@ test("request route saves a free-audit lead and does no audit or mail work", () 
   assert.doesNotMatch(requestRoute, /sendMail|deepAuditUrl|sendAuditEmail/);
 });
 
+test("request route also wires the lead to a factory project, idempotently", () => {
+  assert.match(requestRoute, /ensureLeadFactoryProject/);
+  assert.match(requestRoute, /source: "free_audit"/);
+  assert.match(requestRoute, /domain: url/);
+});
+
 test("the form fires the send call after a successful save", () => {
   assert.match(form, /fetch\("\/api\/free-website-audit\/request"/);
   assert.match(form, /fetch\("\/api\/free-website-audit\/send"/);

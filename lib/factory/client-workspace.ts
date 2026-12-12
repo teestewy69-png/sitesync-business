@@ -1,4 +1,4 @@
-﻿import { checkBusinessFacts, checkPageLength } from "./client-checks";
+﻿import { checkBusinessFacts, checkPageLength, pageLengthTarget } from "./client-checks";
 import {
   StoreError,
   isStoreConflict,
@@ -105,7 +105,7 @@ export function autoSeedClientDraftPages(
         status: "ready_for_review" as const,
         searchIntent: page.title,
         competitorUrls: [] as string[],
-        wordCountGuidance: { min: 400, max: 900, note: "Guidance only." },
+        wordCountGuidance: { min: pageLengthTarget(page.slug).min, max: pageLengthTarget(page.slug).max, note: "Article window: 1,500-word floor, 3,000 cap (short pages keep their window)." },
         headings: page.headings.length
           ? page.headings
           : clientBriefHeadings(

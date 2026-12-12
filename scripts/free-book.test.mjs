@@ -152,6 +152,12 @@ test("handleFreeBookSignup: saves one lead tagged lead-magnet-free-book with the
   assert.equal(lead.details, "Starting: Dog grooming");
   assert.equal(lead.notificationState, "not_configured");
   assert.equal(result.body.warning !== undefined, true);
+  // Factory wiring: the signup also created a linked factory project.
+  const project = await store.findProjectByLeadId(lead.id);
+  assert.ok(project, "free-book signup must create a factory project");
+  assert.equal(project.source, "free_book");
+  assert.equal(lead.projectId, project.id);
+  assert.equal(lead.linkageState, "linked");
 });
 
 test("handleFreeBookSignup: same email twice = one entry, refreshed, original date kept", async () => {
@@ -167,6 +173,8 @@ test("handleFreeBookSignup: same email twice = one entry, refreshed, original da
   assert.equal(leads[0].id, before.id);
   assert.equal(leads[0].name, "Joanna");
   assert.equal(leads[0].createdAt, before.createdAt);
+  const projects = (await store.listProjects()).filter((p) => p.leadId === leads[0].id);
+  assert.equal(projects.length, 1, "duplicate signup must not create a second factory project");
 });
 
 test("zoho profile: unconfigured Zoho reports not-sent gracefully, never throws", async () => {
@@ -189,6 +197,8 @@ test("handleFlipRadarSignup: same email under the FlipRadar source is its own le
   // No Zoho credentials in the test env: lead saved, welcome email not_configured.
   assert.equal(flipLeads[0].notificationState, "not_configured");
   assert.equal(result.body.warning !== undefined, true);
+  // FlipRadar signups never create a SitesInc factory project.
+  assert.equal(await store.findProjectByLeadId(flipLeads[0].id), null);
   const bookLeads = (await store.listLeads()).filter((l) => l.source === book.FREE_BOOK_SOURCE);
   assert.equal(bookLeads.length, 1, "the SitesInc lead is untouched");
   assert.notEqual(flipLeads[0].id, bookLeads[0].id, "each source keeps its own lead record");

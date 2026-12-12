@@ -87,6 +87,22 @@ export async function POST(req: NextRequest) {
     );
     const existing = await findLeadById(leadId);
     if (existing) {
+      // Backfill the factory project for a lead captured before this wiring
+      // (idempotent: an already-linked project is reused, not duplicated).
+      const { ensureLeadFactoryProject } = await import("@/lib/factory/intake");
+      await ensureLeadFactoryProject({
+        source: "free_audit",
+        label: "Free website audit request",
+        leadId: existing.id,
+        extras: {
+          name: existing.name,
+          email,
+          phone: phone || existing.phone,
+          domain: url,
+          details: `Free website audit requested for ${url}`,
+          hostOrigin: req.nextUrl?.origin || null,
+        },
+      });
       if (existing.notificationState === "sent") {
         return NextResponse.json({ ok: true, id: existing.id, reused: true });
       }
@@ -106,9 +122,24 @@ export async function POST(req: NextRequest) {
       details: url,
     });
 
+    const { ensureLeadFactoryProject } = await import("@/lib/factory/intake");
+    const projectId = await ensureLeadFactoryProject({
+      source: "free_audit",
+      label: "Free website audit request",
+      leadId: lead.id,
+      extras: {
+        name: lead.name,
+        email,
+        phone: phone || undefined,
+        domain: url,
+        details: `Free website audit requested for ${url}`,
+        hostOrigin: req.nextUrl?.origin || null,
+      },
+    });
+
     void emitFactoryEvent(
       "audit.requested",
-      { leadId: lead.id, email, url },
+      { leadId: lead.id, projectId: projectId || null, email, url },
       { idempotencyKey: lead.id }
     );
     return NextResponse.json({ ok: true, id: lead.id });

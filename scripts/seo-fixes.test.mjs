@@ -312,12 +312,14 @@ test("stripe CTA event names are standardized; 500-city campaign claim stays (To
 
 test("ScaleQuan writer: 1,500 words is the floor, not the cap (Tony 2026-12-08)", async () => {
   const prompts = await import("../lib/city-launch/prompts.ts");
-  const { MIN_PUBLISH_WORDS } = await import("../lib/city-launch/gate.ts");
+  const { MAX_PUBLISH_WORDS, MIN_PUBLISH_WORDS } = await import("../lib/city-launch/gate.ts");
   assert.equal(prompts.MIN_TARGET_WORDS, 1500);
   assert.ok(prompts.DEFAULT_TARGET_WORDS > 1500, "default target clears the floor");
   assert.ok(prompts.MAX_TARGET_WORDS > 1500, "1,500 is not the ceiling");
   assert.equal(prompts.clampTargetWords(800), 1500, "old sub-floor targets clamp up");
   assert.equal(MIN_PUBLISH_WORDS, 1500, "publish gate blocks under-floor pages");
+  assert.equal(MAX_PUBLISH_WORDS, 3000, "publish gate blocks over-cap pages");
+  assert.equal(prompts.MAX_TARGET_WORDS, 3000);
   const settings = {
     keyword: "Plumbing",
     titleTemplate: prompts.DEFAULT_TITLE_TEMPLATE,
@@ -328,7 +330,7 @@ test("ScaleQuan writer: 1,500 words is the floor, not the cap (Tony 2026-12-08)"
     includeFaq: true,
   };
   const city = { name: "Mesa", state: "AZ", stateName: "Arizona", county: "Maricopa County" };
-  assert.match(prompts.systemPrompt(settings, city), /never fewer than 1500 words/);
+  assert.match(prompts.systemPrompt(settings, city), /never fewer than 1500 words and never more than 3000 words/);
   const short = {
     metaDescription: "Plumbing help in Mesa, AZ.",
     h1: "Plumbing in Mesa",
@@ -341,6 +343,8 @@ test("ScaleQuan writer: 1,500 words is the floor, not the cap (Tony 2026-12-08)"
     ctaText: "Book a visit.",
   };
   assert.throws(() => prompts.parseCityPageReply(JSON.stringify(short), settings, city), /words \(< 1500\)/);
+  const overCap = { ...short, sections: [1, 2, 3].map((i) => ({ heading: `H${i}`, body: "Mesa " + "pipe ".repeat(1100) })) };
+  assert.throws(() => prompts.parseCityPageReply(JSON.stringify(overCap), settings, city), /words \(> 3000\)/);
 });
 
 test("giveaway: meta description names free entry + next drawing, date computed per request", () => {

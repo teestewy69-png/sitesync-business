@@ -20,7 +20,7 @@ function nowIso() {
  */
 export async function recordIntakeProject(
   input: IntakeConfigInput & {
-    source: "inquiry" | "subscribe" | "factory_intake";
+    source: "inquiry" | "subscribe" | "factory_intake" | "free_audit" | "free_book" | "giveaway";
     label: string;
     leadId?: string;
     /** Preview host for auto baseline (request origin). Never invent if missing. */

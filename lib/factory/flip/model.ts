@@ -1,6 +1,6 @@
 /** Flip-site (build-to-sell) model: pure functions for every flip stage. Persistence lives in ./store.ts. */
 import { outboundHref, SPONSORED_REL } from "@/lib/affiliates";
-import { checkContentLength, lengthTarget, type ContentLengthCheck, type ContentLengthTarget } from "../content-length";
+import { articleLengthTarget, checkContentLength, DEFAULT_ARTICLE_LENGTH, type ContentLengthCheck, type ContentLengthTarget } from "../content-length";
 import {
   ADSENSE_ID_PLACEHOLDER,
   defaultAdSlots,
@@ -119,7 +119,7 @@ export function newFlipState(input: {
       gscProperty: String(input.gscProperty || (domain ? `sc-domain:${domain}` : "")).trim(),
     },
     adsensePublisherId: String(input.adsensePublisherId || "").trim(),
-    contentTarget: lengthTarget({ max: 1500, target: 1500 }),
+    contentTarget: { ...DEFAULT_ARTICLE_LENGTH },
     stages: FLIP_STAGE_ORDER.map((key) => ({ key, status: "not_started", ranAt: "", summary: "", needs: [] })),
     traffic: { cityPages: [], toolPages: [], contentPlan: [], cityLaunch: "" },
     articles: [],
@@ -183,8 +183,10 @@ export function runTrafficStage(
   return state;
 }
 
-/** Stage 2, content: every guide gets a word window (max 1,500) and is checked when a body is supplied. */
+/** Stage 2, content: every guide is an article (1,500-word floor, 3,000 cap) and is checked when a body is supplied. */
 export function runContentStage(state: FlipState, bodies: Record<string, string> = {}, now = new Date().toISOString()): FlipState {
+  // Stored states from before the settled spec may carry the old 900-1,500 window; normalize to the article window.
+  state.contentTarget = articleLengthTarget(state.contentTarget);
   if (!Object.keys(bodies).length) {
     for (const g of state.generated || []) if (g.kind === "guide") bodies[g.slug] = g.body;
   }
@@ -311,7 +313,7 @@ export function buildHandoffPackage(state: FlipState, now = new Date().toISOStri
       { step: 11, item: "Buyer confirms all assets received; escrow releases funds", owner: "both" },
     ],
     howToRunSop: [
-      "Weekly: publish 2-3 guides within the word window (max 1,500 words), each with one calculator link and one partner /go link.",
+      "Weekly: publish 2-3 guides within the word window (1,500-3,000 words each), each with one calculator link and one partner /go link.",
       "Weekly: review SiteGrow drafts and approve social posts.",
       "Monthly: record traffic snapshot (GA4 sessions/users/pageviews, GSC clicks/impressions) and all ledger rows with payout proof.",
       "Monthly: refresh city market pages with new public data (Zillow Research, FHFA, Census, HUD).",

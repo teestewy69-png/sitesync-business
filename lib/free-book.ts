@@ -154,6 +154,8 @@ type EbookMagnet = {
   deliveryNoun: string;
   /** Which mail profile sends the welcome email: Titan (SitesInc) or Zoho (FlipRadar). */
   mailProfile: "titan" | "zoho";
+  /** SitesInc magnets also create a factory project; FlipRadar never does. */
+  factoryProject?: boolean;
 };
 
 /**
@@ -186,6 +188,23 @@ async function handleEbookSignup(
       createdAt: new Date().toISOString(),
       details,
     }));
+
+  if (magnet.factoryProject) {
+    // Same factory wiring as subscribe, idempotent on duplicate signups.
+    const { ensureLeadFactoryProject } = await import("@/lib/factory/intake");
+    await ensureLeadFactoryProject({
+      source: "free_book",
+      label: "Free ebook signup",
+      leadId: lead.id,
+      extras: {
+        name,
+        email,
+        businessType: businessKind || undefined,
+        details: details || "Free ebook signup",
+        hostOrigin: siteOrigin(reqOrigin),
+      },
+    });
+  }
 
   if (existing) {
     // One entry per email: refresh the name / business kind, keep the original signup date.
@@ -244,6 +263,7 @@ const FREE_BOOK_MAGNET: EbookMagnet = {
   welcomeEmail: freeBookWelcomeEmail,
   deliveryNoun: "ebook",
   mailProfile: "titan",
+  factoryProject: true,
 };
 
 const FLIPRADAR_MAGNET: EbookMagnet = {

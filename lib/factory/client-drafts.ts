@@ -220,7 +220,7 @@ export function draftFromClientBrief(
 type SectionCtx = { config: ClientBuildConfig; offer: string; niche: string; loc: string; contactLine: string; pricingLine: string; locationLine: string };
 
 /**
- * Full-page client draft sections (target 900-1500 words for content pages) built only from intake facts.
+ * Full-page client draft sections (1,500-word floor / 3,000 cap for content pages; template drafts under the floor are flagged too_short, never padded) built only from intake facts.
  * Unknown facts stay as [bracketed] operator notes; never invents prices, reviews, phones or addresses.
  */
 export function fullClientSections(slug: string, headings: string[], c: SectionCtx): [string, string[]][] {

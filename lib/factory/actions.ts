@@ -36,7 +36,7 @@ export { recordIntakeProject } from "./record-intake";
 import { runConversionChecks } from "./conversions";
 import { wordCount } from "./drafts";
 import { writeFromBrief } from "./writer";
-import { checkContentLength, MAX_ARTICLE_WORDS } from "./content-length";
+import { checkPageLength } from "./client-checks";
 import { DISCLAIMERS, SEED_BRIEFS, STAGE_DEFS } from "./pipeline";
 import { slugsForSurfaces } from "./surfaces";
 import { inspectUrl, sitemapSubmission } from "./search-console";
@@ -173,7 +173,7 @@ export async function applyFactoryAction(
               body: written.body,
               headings: written.headings,
               wordCount: wordCount(written.body),
-              lengthCheck: checkContentLength(written.body, { min: 1, max: MAX_ARTICLE_WORDS }),
+              lengthCheck: written.check,
               status: "ready_for_review",
               noindex: true,
             }
@@ -944,7 +944,7 @@ export async function applyFactoryAction(
               ...draft,
               source: "template" as const,
               wordCount: clientWordCount(draft.body),
-              lengthCheck: checkContentLength(draft.body, { min: 1, max: MAX_ARTICLE_WORDS }),
+              lengthCheck: checkPageLength(slug, draft.body),
               status: "ready_for_review",
               briefId: brief.id,
               noindex: true,

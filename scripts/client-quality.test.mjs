@@ -49,7 +49,7 @@ const cfg = { mode: "client", businessName: "Sitesinc", contactName: "", email: 
 
 test("content drafts are full multi-section pages built from facts; length window is reported honestly", () => {
   for (const slug of ["home", "services", "about"]) {
-    const brief = { id: "b", slug, title: slug, status: "ready_for_review", searchIntent: "", competitorUrls: [], wordCountGuidance: { min: 900, max: 1500, note: "" }, headings: [], recurringTopics: [], gaps: [], outline: [], citations: [], notes: "", approvedBy: "", approvedAt: "" };
+    const brief = { id: "b", slug, title: slug, status: "ready_for_review", searchIntent: "", competitorUrls: [], wordCountGuidance: { min: 1500, max: 3000, note: "" }, headings: [], recurringTopics: [], gaps: [], outline: [], citations: [], notes: "", approvedBy: "", approvedAt: "" };
     const d = D.draftFromClientBrief(brief, cfg);
     const len = K.checkPageLength(slug, d.body);
     assert.ok(len.words > 350, `${slug} ${len.message}`);
@@ -60,9 +60,12 @@ test("content drafts are full multi-section pages built from facts; length windo
   }
 });
 
-test("length windows: content 900-1500, contact/legal shorter", () => {
-  assert.deepEqual([K.pageLengthTarget("services").min, K.pageLengthTarget("services").max], [900, 1500]);
+test("length windows: full pages 1500-3000 articles, contact/legal shorter", () => {
+  assert.deepEqual([K.pageLengthTarget("services").min, K.pageLengthTarget("services").target, K.pageLengthTarget("services").max], [1500, 1800, 3000]);
   assert.equal(K.pageLengthTarget("contact").min, 250);
+  assert.equal(K.pageLengthTarget("privacy").min, 250);
+  assert.equal(K.checkPageLength("services", "word ".repeat(1600)).status, "ok");
+  assert.equal(K.checkPageLength("services", "word ".repeat(3100)).status, "too_long");
   assert.equal(K.checkPageLength("home", "short page").status, "too_short");
 });
 

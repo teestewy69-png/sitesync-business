@@ -346,8 +346,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
       "https://www.godaddy.com/websites/website-builder",
     ],
     wordCountGuidance: {
-      min: 900,
-      max: 1400,
+      min: 1500,
+      max: 3000,
       note: "Guidance only. Completeness and usefulness beat hitting a number.",
     },
     headings: [
@@ -389,8 +389,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
       "https://www.wix.com/plans",
     ],
     wordCountGuidance: {
-      min: 800,
-      max: 1200,
+      min: 1500,
+      max: 3000,
       note: "Guidance only. Prices must match content.json: $1,995 flat fee, 50% ($997.50) to start, 50% at launch.",
     },
     headings: [
@@ -418,8 +418,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
     searchIntent: "Commercial investigation: should I rebuild my current site.",
     competitorUrls: ["https://www.webflow.com", "https://wordpress.com"],
     wordCountGuidance: {
-      min: 800,
-      max: 1300,
+      min: 1500,
+      max: 3000,
       note: "Guidance only.",
     },
     headings: [
@@ -444,8 +444,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
     searchIntent: "Informational: what on-page SEO a new site should launch with.",
     competitorUrls: ["https://developers.google.com/search/docs/fundamentals/seo-starter-guide"],
     wordCountGuidance: {
-      min: 900,
-      max: 1400,
+      min: 1500,
+      max: 3000,
       note: "Guidance only. No ranking promises.",
     },
     headings: [
@@ -471,8 +471,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
     searchIntent: "Commercial: do I need a care plan after launch.",
     competitorUrls: ["https://www.netlify.com"],
     wordCountGuidance: {
-      min: 700,
-      max: 1100,
+      min: 1500,
+      max: 3000,
       note: "Guidance only.",
     },
     headings: [
@@ -493,8 +493,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
       "Informational: how a barber, contractor, food truck, or coach should use a site — one page, not 40 city clones.",
     competitorUrls: ["https://www.wix.com/website/templates"],
     wordCountGuidance: {
-      min: 1000,
-      max: 1600,
+      min: 1500,
+      max: 3000,
       note: "Guidance only. Distinct sections, not duplicated paragraphs with the industry name swapped.",
     },
     headings: [
@@ -524,7 +524,7 @@ export const SEED_BRIEFS: ContentBrief[] = [
     wordCountGuidance: {
       min: 1500,
       max: 2200,
-      note: "Tony-approved long-form SEO hub. Completeness beats the default 1,500-word client-article cap.",
+      note: "Tony-approved long-form SEO hub. 1,500 words is the floor, never the cap.",
     },
     headings: [
       "Built for How the Inland Empire Actually Searches",
@@ -555,8 +555,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
     searchIntent: "Transactional: an affordable small business website at $1,995 flat, not a rental.",
     competitorUrls: [],
     wordCountGuidance: {
-      min: 1200,
-      max: 1800,
+      min: 1500,
+      max: 3000,
       note: "Tony-approved price-intent hub. Three-year math is labeled hypothetical.",
     },
     headings: [
@@ -586,8 +586,8 @@ export const SEED_BRIEFS: ContentBrief[] = [
     competitorUrls: [],
     wordCountGuidance: {
       min: 2000,
-      max: 3500,
-      note: "Tony-approved unique local hub. Longer than the default client-article window on purpose.",
+      max: 3000,
+      note: "Tony-approved unique local hub. Higher floor than the default article window, same 3,000 cap.",
     },
     headings: [
       "What a Rancho Cucamonga Business Website Needs to Do",
@@ -646,7 +646,7 @@ export const DISCLAIMERS = {
  */
 export const FLIP_STAGE_DEFS = [
   { key: "traffic", order: 1, name: "Traffic", requiredInputs: ["Niche preset", "City Launch picks (city/ZIP pages)", "Calculator/tool templates", "Content plan"] },
-  { key: "content", order: 2, name: "Content", requiredInputs: ["Content plan", "Target length window (max 1,500 words)", "AI writing key or operator copy"] },
+  { key: "content", order: 2, name: "Content", requiredInputs: ["Content plan", "Target length window (1,500-3,000 words each)", "AI writing key or operator copy"] },
   { key: "monetization", order: 3, name: "Monetization", requiredInputs: ["Affiliate programs (apply/pending)", "/go/[slug] click-logged links", "Ad slots + AdSense publisher ID"] },
   { key: "data_recording", order: 4, name: "Data Recording", requiredInputs: ["GA4 measurement ID", "Search Console property", "Monthly snapshots from launch", "Revenue ledger, P&L, change log"] },
   { key: "buyer_handoff", order: 5, name: "Buyer Handoff", requiredInputs: ["Asset list", "Transfer checklist", "How-to-run SOP", "Escrow steps", "Data history export"] },

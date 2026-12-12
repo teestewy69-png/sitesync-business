@@ -198,7 +198,7 @@ export type FactoryPage = {
   status: PageStatus;
   briefId: string;
   wordCount: number;
-  /** General factory feature: target length window check (max 1,500 words). */
+  /** General factory feature: article length window check (1,500-word floor, 3,000 cap; short pages keep their window). */
   lengthCheck?: import("./content-length").ContentLengthCheck;
   /** Client drafts: business facts (price, phone, address) checked against project config. */
   factCheck?: import("./client-checks").FactCheck;
@@ -309,7 +309,7 @@ export type StudyCheckpoint = {
 
 export type IntakeProject = {
   id: string;
-  source: "inquiry" | "subscribe" | "factory_intake";
+  source: "inquiry" | "subscribe" | "factory_intake" | "free_audit" | "free_book" | "giveaway";
   createdAt: string;
   label: string;
   factoryProjectId: string;

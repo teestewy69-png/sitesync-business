@@ -61,6 +61,7 @@ import {
   DEFAULT_TARGET_WORDS,
   DEFAULT_TITLE_TEMPLATE,
   defaultWebsiteContent,
+  MAX_TARGET_WORDS,
   MIN_TARGET_WORDS,
   parseCityPageReply,
   systemPrompt,
@@ -576,8 +577,8 @@ export async function writeCityContent(
               role: "user" as const,
               content:
                 `That draft was rejected: ${lastErr.message} Return the COMPLETE page again as the same JSON shape, ` +
-                `expanded to at least ${MIN_TARGET_WORDS} words in total (aim for about ${clampTargetWords(settings.targetWordCount)}): ` +
-                `lengthen every section body with genuinely useful, city-specific detail and add sections if needed. ` +
+                `rewritten to between ${MIN_TARGET_WORDS} and ${MAX_TARGET_WORDS} words in total (aim for about ${clampTargetWords(settings.targetWordCount)}): ` +
+                `if it was short, lengthen every section body with genuinely useful, city-specific detail and add sections if needed; if it was over the cap, tighten it without dropping the local detail. ` +
                 `Keep every fact honest and sourced exactly as before - do not invent business claims or local facts to pad length.`,
             },
           ],
