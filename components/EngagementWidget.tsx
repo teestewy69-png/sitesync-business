@@ -1,11 +1,15 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { CheckCircle2, Loader2, MessageCircle, X } from "lucide-react";
 import { trackEvent, trackLead } from "@/lib/analytics";
 
 /**
- * Landing-page engagement widget (Tony, 2026-12-10 brainstorm, polished):
+ * Sitewide engagement widget (Tony, 2026-12-10 brainstorm, polished;
+ * 2026-12-11: "I need it on every page. I want it visible." — mounted in
+ * the root layout, so every public page carries visible email+phone
+ * capture):
  * "Need any help? Looking for anything in particular? Do you already have
  * a website? We offer a free audit — once we diagnose it, we can help
  * optimize your current site, or offer a more cost-effective, optimized
@@ -17,8 +21,16 @@ import { trackEvent, trackLead } from "@/lib/analytics";
  *   $1,995 build capture (existing subscribe/factory intake).
  * Copy makes no guarantee: monitoring/maintenance is described as what
  * it is (updates, checks, fixes handled for you), not "never breaks".
- * GA events: widget_open, widget_answer, widget_lead (+ generate_lead).
- * No PII in analytics params.
+ * GA events: widget_open, widget_answer, widget_lead (+ generate_lead),
+ * each with page_path. No PII in analytics params.
+ *
+ * Crowding rule: the launcher pill is visible immediately on every page,
+ * but the panel NEVER auto-opens — click only. On pages that already carry
+ * their own email form (giveaway, contact, audit, book, guide, checklist,
+ * checkout) that keeps exactly one open email field at a time: the page
+ * form, with the widget as a quiet launcher, not a second competing form.
+ * Opening the audit tab closes this panel and vice versa
+ * (sitesinc:close-capture), so two capture fields never show at once.
  */
 
 type Step = "need" | "hasSite" | "audit" | "build" | "done";
@@ -26,7 +38,27 @@ type Need = "new_site" | "fix_site" | "looking";
 
 const DISMISS_KEY = "sitesinc-widget-dismissed";
 
+/** Pages with their own email form: widget stays launcher-only there. */
+const FORM_PAGE_PREFIXES = [
+  "/giveaway",
+  "/contact",
+  "/free-website-audit",
+  "/free-book",
+  "/free-guide",
+  "/start",
+  "/checkout",
+  "/cart",
+];
+
+function isFormPage(pathname: string): boolean {
+  return FORM_PAGE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 export default function EngagementWidget() {
+  const pathname = usePathname() || "/";
+  const formPage = isFormPage(pathname);
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("need");
@@ -42,31 +74,29 @@ export default function EngagementWidget() {
   const [error, setError] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Appear after the visitor has had a chance to read: 12s or 40% scroll,
-  // whichever first. Never reappear in a session after dismissal.
+  // Launcher visible immediately on every page (Tony, 2026-12-11). The
+  // panel itself never auto-opens, on form pages or anywhere else.
+  // Never reappear in a session after dismissal.
   useEffect(() => {
     try {
       if (sessionStorage.getItem(DISMISS_KEY)) return;
     } catch {
       // storage blocked: still show once
     }
-    let shown = false;
-    const show = () => {
-      if (shown) return;
-      shown = true;
-      setVisible(true);
+    setVisible(true);
+  }, []);
+
+  // Navigating to another page closes an open panel; the launcher stays.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onClose = (e: Event) => {
+      if ((e as CustomEvent).detail !== "widget") setOpen(false);
     };
-    const timer = setTimeout(show, 12000);
-    const onScroll = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      if (max > 0 && window.scrollY / max > 0.4) show();
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("scroll", onScroll);
-    };
+    window.addEventListener("sitesinc:close-capture", onClose);
+    return () => window.removeEventListener("sitesinc:close-capture", onClose);
   }, []);
 
   useEffect(() => {
@@ -83,22 +113,23 @@ export default function EngagementWidget() {
     } catch {
       // ignore
     }
-    trackEvent("widget_dismiss", { step });
+    trackEvent("widget_dismiss", { step, page_path: pathname, form_page: formPage });
   }
 
   function openPanel() {
+    window.dispatchEvent(new CustomEvent("sitesinc:close-capture", { detail: "widget" }));
     setOpen(true);
-    trackEvent("widget_open", { step });
+    trackEvent("widget_open", { step, page_path: pathname, form_page: formPage });
   }
 
   function answerNeed(value: Need) {
     setNeed(value);
-    trackEvent("widget_answer", { question: "need", answer: value });
+    trackEvent("widget_answer", { question: "need", answer: value, page_path: pathname });
     setStep("hasSite");
   }
 
   function answerHasSite(has: boolean) {
-    trackEvent("widget_answer", { question: "has_website", answer: has ? "yes" : "no" });
+    trackEvent("widget_answer", { question: "has_website", answer: has ? "yes" : "no", page_path: pathname });
     setStep(has ? "audit" : "build");
   }
 
@@ -131,7 +162,7 @@ export default function EngagementWidget() {
           keepalive: true,
         }).catch(() => {});
       }
-      trackEvent("widget_lead", { path: "free_audit", need, has_phone: Boolean(phone.trim()) });
+      trackEvent("widget_lead", { path: "free_audit", need, has_phone: Boolean(phone.trim()), page_path: pathname });
       trackLead("widget_free_audit", { source: "engagement_widget" });
       setStep("done");
     } catch (err) {
@@ -162,7 +193,7 @@ export default function EngagementWidget() {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || data?.ok === false) throw new Error(data?.error ?? "Something went wrong. Please try again.");
-      trackEvent("widget_lead", { path: "build_request", need, has_phone: Boolean(phone.trim()) });
+      trackEvent("widget_lead", { path: "build_request", need, has_phone: Boolean(phone.trim()), page_path: pathname });
       trackLead("widget_build_request", { source: "engagement_widget" });
       setStep("done");
     } catch (err) {
@@ -304,7 +335,7 @@ export default function EngagementWidget() {
           type="button"
           onClick={openPanel}
           data-analytics-cta="widget_open"
-          data-analytics-location="landing"
+          data-analytics-location="sitewide"
           className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-brand-300 to-brand-600 px-5 py-3 text-sm font-semibold text-zinc-950 shadow-lg shadow-brand-500/30 transition hover:from-brand-200 hover:to-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-300"
         >
           <MessageCircle className="h-5 w-5" /> Need any help?

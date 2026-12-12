@@ -14,8 +14,6 @@ import FreeResources from "@/components/FreeResources";
 import Footer from "@/components/Footer";
 import SeoJsonLd from "@/components/SeoJsonLd";
 import TradePicker from "@/components/TradePicker";
-import FreeAuditBanner from "@/components/PilotOffer";
-import EngagementWidget from "@/components/EngagementWidget";
 
 export const metadata: Metadata = {
   title: { absolute: content.seo.title },
@@ -86,36 +84,28 @@ const DesignShowcase = dynamic(() => import("@/components/DesignShowcase"), {
  * Outcomes and /seo-ready-websites), EmailCapture (its checklist offer
  * is carried by FreeResources, which links to the same form pages).
  *
- * 2026-11-27 giveaway-rerun pass (founder order): the free-audit offer
- * now runs as FOUR enlarged bands at strategic points — under the hero,
- * after Pricing (the original strip's spot, enlarged), after Proof, and
- * as the final CTA before the footer. Reading order: offer → free audit
- * → trades → designs → pricing → free audit → outcomes → process →
- * visual break → about → proof → free audit → FAQ → free resources →
- * hub directory → free audit → footer.
+ * 2026-12-11 (Tony, latest directive, supersedes the 2026-11-27 four
+ * free-audit bands): exactly ONE free-audit tab per page — the sitewide
+ * AuditTab in the root layout. The four homepage bands and the hero
+ * audit CTA were removed as duplicates; content sections unchanged.
  */
 export default function Home() {
   return (
     <>
       <SeoJsonLd />
       <Hero />
-      <FreeAuditBanner size="band" location="home_hero" />
       <TradePicker />
       <DesignShowcase />
       <Pricing />
-      <FreeAuditBanner size="band" />
       <Outcomes />
       <Process />
       <VisualBreak />
       <About />
       <Proof />
-      <FreeAuditBanner size="band" location="home_proof" />
       <FAQ />
       <FreeResources />
       <HubLinks />
-      <FreeAuditBanner size="band" location="home_final" />
       <Footer />
-      <EngagementWidget />
     </>
   );
 }

@@ -24,15 +24,47 @@ test("engagement widget: guided flow, existing routes, GA events, dismissible", 
   assert.doesNotMatch(src, /never breaks|guaranteed|no breakdowns ever/i);
 });
 
-test("widget mounted on landing page only", () => {
-  assert.match(read("app/page.tsx"), /<EngagementWidget \/>/);
+test("widget mounted sitewide in root layout, not duplicated on landing", () => {
+  const layout = read("app/layout.tsx");
+  assert.match(layout, /<EngagementWidget \/>/);
+  assert.match(layout, /<HideOnClientSite>/);
+  assert.doesNotMatch(read("app/page.tsx"), /EngagementWidget/);
 });
 
-test("hero serves both audiences: build + free audit + call", () => {
+test("widget visible every page, panel click-only, form pages launcher-only", () => {
+  const src = read("components/EngagementWidget.tsx");
+  assert.match(src, /FORM_PAGE_PREFIXES/);
+  for (const p of ["/giveaway", "/contact", "/free-website-audit", "/free-book", "/free-guide", "/start", "/checkout"]) {
+    assert.ok(src.includes(`"${p}"`), p);
+  }
+  assert.match(src, /usePathname/);
+  assert.match(src, /page_path: pathname/);
+  // No delayed/scroll pop-in and no auto-open: launcher immediate, panel on click.
+  assert.doesNotMatch(src, /setTimeout\(show/);
+  assert.match(src, /data-analytics-location="sitewide"/);
+});
+
+test("hero: build + call; free audit is the one sitewide tab, not a hero CTA", () => {
   const hero = read("components/Hero.tsx");
-  assert.match(hero, /Get a free website audit/);
-  assert.match(hero, /data-analytics-cta="free_audit"/);
+  assert.doesNotMatch(hero, /free-website-audit/);
   assert.match(hero, /tel:\+19093231575/);
+});
+
+test("exactly one free-audit tab per page, homepage duplicates removed", () => {
+  const tab = read("components/AuditTab.tsx");
+  assert.match(tab, /\/api\/free-website-audit\/request/);
+  assert.match(tab, /type="email"/);
+  assert.match(tab, /type="tel"/);
+  assert.match(tab, /audit_tab_lead/);
+  assert.match(tab, /sitesinc:close-capture/);
+  assert.match(read("components/EngagementWidget.tsx"), /sitesinc:close-capture/);
+  assert.match(tab, /data-analytics-location="audit_tab"/);
+  assert.match(tab, /audit_tab_click/);
+  assert.match(tab, /page_path: pathname/);
+  assert.match(read("app/layout.tsx"), /<AuditTab \/>/);
+  const home = read("app/page.tsx");
+  assert.doesNotMatch(home, /FreeAuditBanner/);
+  assert.doesNotMatch(read("components/Footer.tsx"), /free-website-audit/);
 });
 
 test("audit form fires generate_lead for key-event readiness", () => {

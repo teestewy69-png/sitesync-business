@@ -34,14 +34,6 @@ export default function Hero() {
               {hero.primaryCta.label}
             </a>
             <a
-              href="/free-website-audit"
-              data-analytics-cta="free_audit"
-              data-analytics-location="hero"
-              className="inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/5 hover:ring-white/40"
-            >
-              Get a free website audit
-            </a>
-            <a
               href="tel:+19093231575"
               data-analytics-cta="call"
               data-analytics-location="hero"
