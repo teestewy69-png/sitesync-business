@@ -72,11 +72,6 @@ export default function Footer() {
                 </a>
               </li>
               <li className={colItem}>
-                <a href="/free-website-audit" className={colLink}>
-                  Free Audit
-                </a>
-              </li>
-              <li className={colItem}>
                 <a href="/store" className={colLink}>
                   Store
                 </a>

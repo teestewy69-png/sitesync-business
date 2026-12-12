@@ -4,6 +4,9 @@ import content from "@/content.json";
 import Analytics from "@/components/Analytics";
 import StagingBanner from "@/components/StagingBanner";
 import SitesincTicker from "@/components/SitesincTicker";
+import EngagementWidget from "@/components/EngagementWidget";
+import AuditTab from "@/components/AuditTab";
+import HideOnClientSite from "@/components/HideOnClientSite";
 import {
   isStagingEnv,
   publicAnalyticsHosts,
@@ -71,6 +74,15 @@ export default function RootLayout({
             hidden on client sites by HideOnClientSite (Tony, 2026-11-27). */}
         <SitesincTicker />
         {children}
+        {/* Email+phone engagement widget on EVERY public page (Tony,
+            2026-12-11: "I need it on every page. I want it visible.").
+            HideOnClientSite keeps it off the factory workshop (/app),
+            client previews, and client domains. */}
+        <HideOnClientSite>
+          <EngagementWidget />
+          {/* Exactly one free-audit tab per page (Tony, 2026-12-11). */}
+          <AuditTab />
+        </HideOnClientSite>
         <StagingBanner />
         <Analytics measurementId={GA_MEASUREMENT_ID} allowedHosts={GA_HOSTS} />
       </body>
