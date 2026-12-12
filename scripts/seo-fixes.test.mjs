@@ -342,3 +342,14 @@ test("ScaleQuan writer: 1,500 words is the floor, not the cap (Tony 2026-12-08)"
   };
   assert.throws(() => prompts.parseCityPageReply(JSON.stringify(short), settings, city), /words \(< 1500\)/);
 });
+
+test("giveaway: meta description names free entry + next drawing, date computed per request", () => {
+  const page = readFileSync(path.join(ROOT, "app/giveaway/page.tsx"), "utf8");
+  assert.match(page, /export function generateMetadata/);
+  assert.match(page, /Enter free in the SitesInc Website Giveaway/);
+  assert.match(page, /no purchase necessary\. Next drawing: \$\{drawDateText\(\)\}/);
+  assert.doesNotMatch(page, /DRAW_DATE_TEXT/);
+  const lib = readFileSync(path.join(ROOT, "lib/giveaway.ts"), "utf8");
+  assert.doesNotMatch(lib, /export const DRAW_DATE_TEXT = drawDateText\(\)/);
+  assert.match(lib, /The drawing is \$\{drawDateText\(\)\}/);
+});

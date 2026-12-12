@@ -14,14 +14,14 @@ import { drawDateText } from "@/lib/giveaway-round";
 /** The SitesInc website giveaway. Entries are email-only. */
 export const GIVEAWAY_SOURCE = "giveaway-2026";
 export const GIVEAWAY_NAME = "The SitesInc Website Giveaway";
-export const DRAW_DATE_TEXT = drawDateText();
 
+/** Drawing date computed per call — a module-load constant goes stale on a warm server. */
 export function confirmationEmail(): { subject: string; text: string } {
   return {
     subject: "You're entered in the SitesInc Website Giveaway",
     text: `You're entered in the SitesInc Website Giveaway.
 
-The drawing is ${DRAW_DATE_TEXT}. If selected, we'll contact you at this email address.
+The drawing is ${drawDateText()}. If selected, we'll contact you at this email address.
 
 — SitesInc
 save@sitesinc.co`,
