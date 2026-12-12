@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { appendLead, ensureBlobsFromRequest, findLeadById, stableId, updateLead } from "@/lib/store";
 import { FREE_AUDIT_SOURCE } from "@/lib/audit-mail";
-import { asNonEmptyString, isValidEmail, normalizeEmail } from "@/lib/validate";
+import { asNonEmptyString, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/validate";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -45,6 +45,8 @@ export async function POST(req: NextRequest) {
     const email = normalizeEmail(body?.email);
     const url = asNonEmptyString(body?.url, 300);
     const privacy = asFlag(body?.privacy);
+    const phone = normalizePhone(body?.phone);
+    const phoneConsent = asFlag(body?.phoneConsent);
 
     if (!isValidEmail(email)) {
       return NextResponse.json(
@@ -64,6 +66,18 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    if (body?.phone && !phone) {
+      return NextResponse.json(
+        { ok: false, error: "Please enter a valid phone number, or leave it blank." },
+        { status: 400 }
+      );
+    }
+    if (phone && !phoneConsent) {
+      return NextResponse.json(
+        { ok: false, error: "Please agree that we may call or text you about your audit." },
+        { status: 400 }
+      );
+    }
 
     const day = new Date().toISOString().slice(0, 10);
     const leadId = await stableId(
@@ -77,7 +91,7 @@ export async function POST(req: NextRequest) {
       }
       // A resubmit of an unsent request counts as fresh: reopen the send
       // window so the form's /send fire can act on it.
-      await updateLead(existing.id, { createdAt: new Date().toISOString() });
+      await updateLead(existing.id, { createdAt: new Date().toISOString(), phone: phone || existing.phone });
       return NextResponse.json({ ok: true, id: existing.id, reused: true });
     }
 
@@ -85,6 +99,7 @@ export async function POST(req: NextRequest) {
       id: leadId,
       name: name || "Website owner",
       email,
+      phone: phone || undefined,
       source: FREE_AUDIT_SOURCE,
       createdAt: new Date().toISOString(),
       details: url,

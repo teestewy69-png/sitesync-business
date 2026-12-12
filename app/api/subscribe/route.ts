@@ -9,7 +9,7 @@ import {
   stableId,
   updateLead,
 } from "@/lib/store";
-import { asNonEmptyString, isValidEmail, normalizeEmail } from "@/lib/validate";
+import { asNonEmptyString, isValidEmail, normalizeEmail, normalizePhone } from "@/lib/validate";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -50,6 +50,8 @@ export async function POST(req: NextRequest) {
     const monitoringInterest = asFlag(body?.monitoring);
     const goals = asNonEmptyString(body?.goals, 2000);
     const details = asNonEmptyString(body?.details, 4000);
+    const phone = normalizePhone(body?.phone);
+    const phoneConsent = asFlag(body?.phoneConsent);
     const idempotencyKey =
       asNonEmptyString(req.headers.get("idempotency-key"), 120) ||
       asNonEmptyString(body?.idempotencyKey, 120);
@@ -69,6 +71,18 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    if (body?.phone && !phone) {
+      return NextResponse.json(
+        { ok: false, error: "Please enter a valid phone number, or leave it blank." },
+        { status: 400 }
+      );
+    }
+    if (phone && !phoneConsent) {
+      return NextResponse.json(
+        { ok: false, error: "Please agree that we may call or text you about your website." },
+        { status: 400 }
+      );
+    }
 
     const fingerprint = idempotencyKey || `email:${email}`;
     const leadId = await stableId("lead", `checklist:${fingerprint}`);
@@ -82,6 +96,7 @@ export async function POST(req: NextRequest) {
         id: leadId,
         name,
         email,
+        phone: phone || undefined,
         source: "checklist",
         createdAt: new Date().toISOString(),
         monitoringInterest,
@@ -94,6 +109,7 @@ export async function POST(req: NextRequest) {
     if (existing) {
       await updateLead(existing.id, {
         name,
+        phone: phone || existing.phone,
         monitoringInterest,
         goals: goals || existing.goals,
         details: details || existing.details,
@@ -121,6 +137,7 @@ export async function POST(req: NextRequest) {
           {
             name,
             email,
+            phone: phone || undefined,
             goals: goals || undefined,
             details: details || undefined,
             hostOrigin,

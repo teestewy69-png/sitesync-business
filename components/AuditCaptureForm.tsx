@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackLead } from "@/lib/analytics";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -54,6 +54,7 @@ export default function AuditCaptureForm() {
         }).catch(() => {});
       }
       trackEvent("audit_requested", { location: "free_website_audit" });
+      trackLead("free_audit_request", { source: "free_website_audit" });
       setStatus("success");
     } catch (err) {
       setErrorMessage(
