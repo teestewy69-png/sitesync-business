@@ -29,10 +29,21 @@ visible in /app/inbox. Nothing is silently lost.
 | `STRIPE_SECRET_KEY` | Stripe Dashboard → Developers → API keys (secret key; test key on staging) |
 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard → Developers → Webhooks → endpoint `https://sitesinc.co/api/stripe/webhook` → signing secret |
 | `DOWNLOAD_SIGNING_SECRET` | Generate: 32+ random chars (download link HMAC) |
-| `SITEFLOW_ENABLED` | Only `true` when Tony enables SiteFlow; leave unset otherwise |\n| `NEXT_PUBLIC_STRIPE_LINK_START_DEPOSIT` | Staging-only Stripe test-mode Payment Link for the 50% start deposit |\n| `NEXT_PUBLIC_STRIPE_LINK_FLAT` | Staging-only Stripe test-mode Payment Link for the $1,995 one-payment option |\n| `NEXT_PUBLIC_STRIPE_LINK_LAUNCH_BALANCE` | Staging-only Stripe test-mode Payment Link for the launch balance |\n| `NEXT_PUBLIC_STRIPE_LINK_MONITORING` | Staging-only Stripe test-mode Payment Link for optional monitoring |\n| `SITESINC_LIVE_PAYMENTS_APPROVED` | Set to `true` only after Tony explicitly approves live production charges; otherwise all live Payment Links stay hidden |
+| `SITEFLOW_ENABLED` | Only `true` when Tony enables SiteFlow; leave unset otherwise |
+| `NEXT_PUBLIC_STRIPE_LINK_START_DEPOSIT` | Staging-only Stripe test-mode Payment Link for the 50% start deposit |
+| `NEXT_PUBLIC_STRIPE_LINK_FLAT` | Staging-only Stripe test-mode Payment Link for the $1,995 one-payment option |
+| `NEXT_PUBLIC_STRIPE_LINK_LAUNCH_BALANCE` | Staging-only Stripe test-mode Payment Link for the launch balance |
+| `NEXT_PUBLIC_STRIPE_LINK_MONITORING` | Staging-only Stripe test-mode Payment Link for optional monitoring |
+| `SITESINC_LIVE_PAYMENTS_APPROVED` | Set to `true` only after Tony explicitly approves live production charges; otherwise all live Payment Links stay hidden |
 
-Webhook endpoint fails closed: 503 naming `STRIPE_WEBHOOK_SECRET` when unset,
-400 on bad signature. It never echoes payloads or secrets.
+Staging must use Payment Links created in Stripe test mode and set the
+`NEXT_PUBLIC_STRIPE_LINK_*` values on the staging site only. Staging never
+falls back to baked-in live URLs. Production Payment Links remain hidden
+unless `SITESINC_LIVE_PAYMENTS_APPROVED=true` is explicitly set after approval.
+
+The separate SiteFlow webhook remains gated by `SITEFLOW_ENABLED`; it fails
+closed with 503 naming `STRIPE_WEBHOOK_SECRET` when unset and 400 on a bad
+signature. It never echoes payloads or secrets.
 
 ## 3. Retell answering
 
