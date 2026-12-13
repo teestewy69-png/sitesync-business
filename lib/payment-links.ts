@@ -46,8 +46,21 @@ export function paymentLinkUrl(key: PaymentLinkKey): string {
   }[key];
 
   if (isStagingEnv()) {
-    // Test-mode URLs must be supplied explicitly on staging.
-    return publicUrl(envName);
+    // Only Stripe's explicit test-mode Payment Link URL format is accepted.
+    const testUrl = publicUrl(envName);
+    try {
+      const parsed = new URL(testUrl);
+      if (
+        parsed.protocol === "https:" &&
+        parsed.hostname === "buy.stripe.com" &&
+        parsed.pathname.startsWith("/test_")
+      ) {
+        return testUrl;
+      }
+    } catch {
+      // Missing or malformed test URL: leave checkout disabled.
+    }
+    return "";
   }
 
   if (process.env.SITESINC_LIVE_PAYMENTS_APPROVED !== "true") return "";
