@@ -37,8 +37,9 @@ visible in /app/inbox. Nothing is silently lost.
 | `SITESINC_LIVE_PAYMENTS_APPROVED` | Set to `true` only after Tony explicitly approves live production charges; otherwise all live Payment Links stay hidden |
 
 Staging must use Payment Links created in Stripe test mode and set the
-`NEXT_PUBLIC_STRIPE_LINK_*` values on the staging site only. Staging never
-falls back to baked-in live URLs. Production Payment Links remain hidden
+`NEXT_PUBLIC_STRIPE_LINK_*` values on the staging site only. The URLs must use
+Stripe's `https://buy.stripe.com/test_...` format; any other URL is rejected.
+Staging never falls back to baked-in live URLs. Production Payment Links remain hidden
 unless `SITESINC_LIVE_PAYMENTS_APPROVED=true` is explicitly set after approval.
 
 The separate SiteFlow webhook remains gated by `SITEFLOW_ENABLED`; it fails
