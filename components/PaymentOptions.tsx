@@ -4,6 +4,7 @@ import {
   paymentLinks,
   type PaymentLinkKey,
 } from "@/lib/payment-links";
+import { isStagingEnv } from "@/lib/site-env";
 
 const primaryClass =
   "inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-b from-brand-300 to-brand-600 px-6 py-3.5 text-center font-semibold text-zinc-950 shadow-glow transition hover:from-brand-200 hover:to-brand-500";
@@ -22,7 +23,7 @@ export default function PaymentOptions({
   showHeading?: boolean;
 }) {
   const catalog = paymentLinks();
-  const links = keys.map((key) => catalog[key]);
+  const links = keys.map((key) => catalog[key]).filter((link) => Boolean(link.url));
 
   return (
     <section id="pay" className="mt-8">
@@ -35,26 +36,34 @@ export default function PaymentOptions({
           </p>
         </div>
       ) : null}
-      <div className={`grid gap-4 ${links.length > 1 ? "sm:grid-cols-2" : ""}`}>
-        {links.map((link) => (
-          <article
-            key={link.key}
-            className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-5"
-          >
-            <p className="text-sm font-medium uppercase tracking-wider text-brand-300">{link.title}</p>
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-white">{link.amount}</p>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{link.description}</p>
-            <a
-              href={link.url}
-              data-analytics-cta={link.analytics}
-              data-analytics-location={location}
-              className={`mt-5 ${link.primary ? primaryClass : secondaryClass}`}
+      {links.length ? (
+        <div className={`grid gap-4 ${links.length > 1 ? "sm:grid-cols-2" : ""}`}>
+          {links.map((link) => (
+            <article
+              key={link.key}
+              className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-5"
             >
-              {link.cta}
-            </a>
-          </article>
-        ))}
-      </div>
+              <p className="text-sm font-medium uppercase tracking-wider text-brand-300">{link.title}</p>
+              <p className="mt-2 text-2xl font-semibold tracking-tight text-white">{link.amount}</p>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{link.description}</p>
+              <a
+                href={link.url}
+                data-analytics-cta={link.analytics}
+                data-analytics-location={location}
+                className={`mt-5 ${link.primary ? primaryClass : secondaryClass}`}
+              >
+                {link.cta}
+              </a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm text-slate-300">
+          {isStagingEnv()
+            ? "Stripe test checkout is not configured on this staging site yet. No live payment links are shown."
+            : "Online payments are disabled until production payment approval is given. You can still submit a website build request and our team will follow up."}
+        </p>
+      )}
       <p className="mt-4 text-sm text-slate-400">
         Questions first?{" "}
         <Link href="/contact#contact-form" className="text-brand-300 hover:underline">
