@@ -30,7 +30,7 @@ test("homepage build request saves through existing intake before checkout", () 
 test("Stripe staging never falls back to live links; production requires explicit approval", () => {
   const links = read("lib/payment-links.ts");
   assert.match(links, /if \(isStagingEnv\(\)\)/);
-  assert.match(links, /return publicUrl\(envName\);/);
+  assert.match(links, /parsed\.pathname\.startsWith\("\/test_"\)/);
   assert.match(links, /SITESINC_LIVE_PAYMENTS_APPROVED !== "true"/);
   const options = read("components/PaymentOptions.tsx");
   assert.match(options, /\.filter\(\(link\) => Boolean\(link.url\)\)/);
