@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/firecrawl-proof.mjs && next build",
+    "build": "next build",
     "firecrawl:proof": "node scripts/firecrawl-proof.mjs",
     "start": "next start",
     "lint": "eslint",
