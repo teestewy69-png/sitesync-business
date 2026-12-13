@@ -19,6 +19,9 @@ import BuildRequestTab from "@/components/BuildRequestTab";
 export const metadata: Metadata = {
   title: { absolute: content.seo.title },
   description: content.seo.description,
+  // Explicit self-referencing canonical for the homepage (audit fix,
+  // 2026-11-25: the homepage shipped with no canonical of its own).
+  // Host convention sitewide is the apex in content.seo.url / sitemap.
   alternates: { canonical: "/" },
   openGraph: {
     title: content.seo.og.title,
@@ -50,7 +53,43 @@ const DesignShowcase = dynamic(() => import("@/components/DesignShowcase"), {
   ),
 });
 
-/** Homepage composition. The free audit and giveaway signup tabs are mounted sitewide in the root layout. */
+/**
+ * Homepage composition — declutter pass (2026-11-25).
+ * One message per section, in reading order: offer → trades → designs →
+ * pricing → free audit → outcomes → process → visual break → about →
+ * proof → FAQ → free resources → hub directory → footer.
+ * Redesign v2 (visual layer, same day): hero photograph, a photo on every
+ * trade card, real rendered thumbnails for the 8 designs, an illustrated
+ * onboarding checklist + 50/50 split visual in Pricing, and the mid-page
+ * VisualBreak photograph — imagery added, no copy facts changed.
+ * Removed as duplicates (components still exist and are used elsewhere
+ * or available to restore): TwoAudiencePitch (its two-audience message is
+ * carried by the hero + the audit strip), PickYourDesign (duplicated
+ * DesignShowcase), ContentEngine (its SEO-foundation point is made by
+ * Outcomes and /seo-ready-websites), EmailCapture (its checklist offer
+ * is carried by FreeResources, which links to the same form pages).
+ */
+/**
+ * Homepage composition — declutter pass (2026-11-25).
+ * One message per section, in reading order: offer → trades → designs →
+ * pricing → free audit → outcomes → process → visual break → about →
+ * proof → FAQ → free resources → hub directory → footer.
+ * Redesign v2 (visual layer, same day): hero photograph, a photo on every
+ * trade card, real rendered thumbnails for the 8 designs, an illustrated
+ * onboarding checklist + 50/50 split visual in Pricing, and the mid-page
+ * VisualBreak photograph — imagery added, no copy facts changed.
+ * Removed as duplicates (components still exist and are used elsewhere
+ * or available to restore): TwoAudiencePitch (its two-audience message is
+ * carried by the hero + the audit strip), PickYourDesign (duplicated
+ * DesignShowcase), ContentEngine (its SEO-foundation point is made by
+ * Outcomes and /seo-ready-websites), EmailCapture (its checklist offer
+ * is carried by FreeResources, which links to the same form pages).
+ *
+ * 2026-12-11 (Tony, latest directive, supersedes the 2026-11-27 four
+ * free-audit bands): exactly ONE free-audit tab per page — the sitewide
+ * AuditTab in the root layout. The four homepage bands and the hero
+ * audit CTA were removed as duplicates; content sections unchanged.
+ */
 export default function Home() {
   return (
     <>
