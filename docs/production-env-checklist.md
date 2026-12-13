@@ -22,14 +22,14 @@ Without these, leads still save and record
 `notificationState: "not_configured"` + `notificationError` on the lead —
 visible in /app/inbox. Nothing is silently lost.
 
-## 2. Stripe secret + webhook (SiteFlow paths; Payment Links need no env)
+## 2. Stripe website-build payments (staging first; production approval required)
 
 | Env var | Value comes from |
 |---|---|
 | `STRIPE_SECRET_KEY` | Stripe Dashboard → Developers → API keys (secret key; test key on staging) |
 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard → Developers → Webhooks → endpoint `https://sitesinc.co/api/stripe/webhook` → signing secret |
 | `DOWNLOAD_SIGNING_SECRET` | Generate: 32+ random chars (download link HMAC) |
-| `SITEFLOW_ENABLED` | Only `true` when Tony enables SiteFlow; leave unset otherwise |
+| `SITEFLOW_ENABLED` | Only `true` when Tony enables SiteFlow; leave unset otherwise |\n| `NEXT_PUBLIC_STRIPE_LINK_START_DEPOSIT` | Staging-only Stripe test-mode Payment Link for the 50% start deposit |\n| `NEXT_PUBLIC_STRIPE_LINK_FLAT` | Staging-only Stripe test-mode Payment Link for the $1,995 one-payment option |\n| `NEXT_PUBLIC_STRIPE_LINK_LAUNCH_BALANCE` | Staging-only Stripe test-mode Payment Link for the launch balance |\n| `NEXT_PUBLIC_STRIPE_LINK_MONITORING` | Staging-only Stripe test-mode Payment Link for optional monitoring |\n| `SITESINC_LIVE_PAYMENTS_APPROVED` | Set to `true` only after Tony explicitly approves live production charges; otherwise all live Payment Links stay hidden |
 
 Webhook endpoint fails closed: 503 naming `STRIPE_WEBHOOK_SECRET` when unset,
 400 on bad signature. It never echoes payloads or secrets.
