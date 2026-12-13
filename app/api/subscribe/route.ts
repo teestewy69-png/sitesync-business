@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
 
     const captureSource = asNonEmptyString(body?.source, 60);
     const emailOnlyCapture = captureSource === "sitewide_email_capture";
+    const leadSource = captureSource === "build_request_tab" ? "website_build_request" : "checklist";
     const name =
       asNonEmptyString(body?.name, 120) || (emailOnlyCapture ? "Email subscriber" : "");
     const email = normalizeEmail(body?.email);
@@ -89,11 +90,11 @@ export async function POST(req: NextRequest) {
     }
 
     const fingerprint = idempotencyKey || `email:${email}`;
-    const leadId = await stableId("lead", `checklist:${fingerprint}`);
+    const leadId = await stableId("lead", `${leadSource}:${fingerprint}`);
     const existing =
       (await findLeadById(leadId)) ||
-      (idempotencyKey ? await findLeadByIdempotency("checklist", idempotencyKey) : null) ||
-      (await findLeadByEmail(email, "checklist"));
+      (idempotencyKey ? await findLeadByIdempotency(leadSource, idempotencyKey) : null) ||
+      (await findLeadByEmail(email, leadSource));
     const lead =
       existing ||
       (await appendLead({
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
         name,
         email,
         phone: phone || undefined,
-        source: "checklist",
+        source: leadSource,
         createdAt: new Date().toISOString(),
         monitoringInterest,
         goals: goals || undefined,
