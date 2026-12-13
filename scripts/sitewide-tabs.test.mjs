@@ -25,6 +25,7 @@ test("homepage build request saves through existing intake before checkout", () 
   assert.match(tab, /website_build_request/);
   assert.match(tab, /href="\/checkout"/);
   assert.match(tab, /privacy/);
+  assert.match(read("app/api/subscribe/route.ts"), /website_build_request/);
 });
 
 test("Stripe staging never falls back to live links; production requires explicit approval", () => {
