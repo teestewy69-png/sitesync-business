@@ -7,6 +7,7 @@ import SitesincTicker from "@/components/SitesincTicker";
 import EngagementWidget from "@/components/EngagementWidget";
 import AuditTab from "@/components/AuditTab";
 import SitewideEmailCapture from "@/components/SitewideEmailCapture";
+import GiveawaySignupTab from "@/components/GiveawaySignupTab";
 import HideOnClientSite from "@/components/HideOnClientSite";
 import {
   isStagingEnv,
@@ -79,6 +80,7 @@ export default function RootLayout({
             keeps it off /app, client previews, and client domains. */}
         <HideOnClientSite>
           <SitewideEmailCapture />
+          <GiveawaySignupTab />
         </HideOnClientSite>
         {children}
         {/* Email+phone engagement widget on every public page; its own

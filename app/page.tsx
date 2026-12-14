@@ -14,6 +14,7 @@ import FreeResources from "@/components/FreeResources";
 import Footer from "@/components/Footer";
 import SeoJsonLd from "@/components/SeoJsonLd";
 import TradePicker from "@/components/TradePicker";
+import BuildRequestTab from "@/components/BuildRequestTab";
 
 export const metadata: Metadata = {
   title: { absolute: content.seo.title },
@@ -93,6 +94,7 @@ export default function Home() {
   return (
     <>
       <SeoJsonLd />
+      <BuildRequestTab />
       <Hero />
       <TradePicker />
       <DesignShowcase />

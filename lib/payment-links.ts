@@ -1,11 +1,11 @@
 import { PATH_A_OFFER } from "@/lib/offer-copy";
+import { isStagingEnv } from "@/lib/site-env";
 
 /**
- * Live buy.stripe.com Payment Links for the public $1,995 website build (SITESYNC acct_1U3WHRDFMZliAuPB).
- * These are public URLs, not secrets. Optional NEXT_PUBLIC_STRIPE_LINK_* env vars override
- * the baked-in live URLs (for example on staging).
+ * Live Payment Links are only exposed after an explicit production approval.
+ * Staging never falls back to a live URL: it requires separately configured
+ * NEXT_PUBLIC_STRIPE_LINK_* test-mode Payment Links.
  */
-
 export const LIVE_PAYMENT_LINKS = {
   startDeposit: "https://buy.stripe.com/4gM7sL7z74T7aX38o2a3u05",
   launchBalance: "https://buy.stripe.com/eVqdR9cTr1GV9SZ5bQa3u06",
@@ -33,9 +33,8 @@ export type PaymentLink = {
   primary?: boolean;
 };
 
-function publicUrl(name: string, fallback: string): string {
-  const value = (typeof process !== "undefined" ? process.env[name] : "")?.trim();
-  return value || fallback;
+function publicUrl(name: string): string {
+  return (typeof process !== "undefined" ? process.env[name] : "")?.trim() || "";
 }
 
 export function paymentLinkUrl(key: PaymentLinkKey): string {
@@ -45,7 +44,27 @@ export function paymentLinkUrl(key: PaymentLinkKey): string {
     flatRate: "NEXT_PUBLIC_STRIPE_LINK_FLAT",
     monitoring: "NEXT_PUBLIC_STRIPE_LINK_MONITORING",
   }[key];
-  return publicUrl(envName, LIVE_PAYMENT_LINKS[key]);
+
+  if (isStagingEnv()) {
+    // Only Stripe's explicit test-mode Payment Link URL format is accepted.
+    const testUrl = publicUrl(envName);
+    try {
+      const parsed = new URL(testUrl);
+      if (
+        parsed.protocol === "https:" &&
+        parsed.hostname === "buy.stripe.com" &&
+        parsed.pathname.startsWith("/test_")
+      ) {
+        return testUrl;
+      }
+    } catch {
+      // Missing or malformed test URL: leave checkout disabled.
+    }
+    return "";
+  }
+
+  if (process.env.SITESINC_LIVE_PAYMENTS_APPROVED !== "true") return "";
+  return publicUrl(envName) || LIVE_PAYMENT_LINKS[key];
 }
 
 export function paymentLinks(): Record<PaymentLinkKey, PaymentLink> {
