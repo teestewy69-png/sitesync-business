@@ -11,6 +11,7 @@ test("giveaway UI is retired while normal email capture and free audit remain si
   assert.equal((layout.match(/<AuditTab \/>/g) || []).length, 1);
   assert.match(read("app/api/subscribe/route.ts"), /sitewide_email_capture/);
   assert.match(read("app/api/free-website-audit/request/route.ts"), /FREE_AUDIT_SOURCE/);
+  assert.ok(!read("lib/factory/pipeline.ts").includes('"/giveaway"'), "retired giveaway URL must not be in the public path list");
   assert.match(read("app/giveaway/page.tsx"), /redirect\("\/packages"\)/);
   assert.match(read("app/api/giveaway/route.ts"), /status: 410/);
 });
