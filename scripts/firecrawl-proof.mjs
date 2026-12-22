@@ -51,7 +51,7 @@ function cleanup() {
 
 try {
   console.log("[firecrawl-proof] building image (pinned firecrawl-local 0.1.1)…");
-  run("docker", ["build", "-t", image, "infra/firecrawl"]);
+  run("docker", ["build", "--network=host", "-t", image, "infra/firecrawl"]);
 
   cleanup();
   console.log("[firecrawl-proof] starting service on loopback…");
@@ -65,7 +65,9 @@ try {
   let healthy = false;
   for (let i = 0; i < 60 && !healthy; i++) {
     try {
-      const res = await fetch(`${base}/health`);
+      const res = await fetch(`${base}/health`, {
+  headers: { authorization: `Bearer ${token}` },
+});
       if (res.ok) {
         console.log(`[firecrawl-proof] HEALTH OK: ${await res.text()}`);
         healthy = true;
