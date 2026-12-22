@@ -4,16 +4,15 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("giveaway signup tab is sitewide and reuses the existing email-entry endpoint", () => {
+test("giveaway UI is retired while normal email capture and free audit remain sitewide", () => {
   const layout = read("app/layout.tsx");
-  assert.match(layout, /<GiveawaySignupTab \/>/);
+  assert.doesNotMatch(layout, /GiveawaySignupTab|SitesincTicker/);
+  assert.match(layout, /<SitewideEmailCapture \/>/);
   assert.equal((layout.match(/<AuditTab \/>/g) || []).length, 1);
-  const tab = read("components/GiveawaySignupTab.tsx");
-  assert.match(tab, /Giveaway Signup/);
-  assert.match(tab, /type="email"/);
-  assert.match(tab, /fetch\("\/api\/giveaway"/);
-  assert.match(tab, /sitesinc:close-capture/);
-  assert.doesNotMatch(tab, /\/api\/factory\/giveaway\/draw|\/giveaway\/winners/);
+  assert.match(read("app/api/subscribe/route.ts"), /sitewide_email_capture/);
+  assert.match(read("app/api/free-website-audit/request/route.ts"), /FREE_AUDIT_SOURCE/);
+  assert.match(read("app/giveaway/page.tsx"), /redirect\("\/packages"\)/);
+  assert.match(read("app/api/giveaway/route.ts"), /status: 410/);
 });
 
 test("homepage build request saves through existing intake before checkout", () => {
