@@ -24,7 +24,6 @@ export const PUBLIC_PATHS = [
   "/free-website-audit",
   "/start",
   "/free-book",
-  "/giveaway",
   "/styles",
   "/compare/hibu-alternative",
   "/compare/thryv-alternative",

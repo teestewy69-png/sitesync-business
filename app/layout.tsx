@@ -3,11 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import content from "@/content.json";
 import Analytics from "@/components/Analytics";
 import StagingBanner from "@/components/StagingBanner";
-import SitesincTicker from "@/components/SitesincTicker";
 import EngagementWidget from "@/components/EngagementWidget";
 import AuditTab from "@/components/AuditTab";
 import SitewideEmailCapture from "@/components/SitewideEmailCapture";
-import GiveawaySignupTab from "@/components/GiveawaySignupTab";
 import HideOnClientSite from "@/components/HideOnClientSite";
 import {
   isStagingEnv,
@@ -72,15 +70,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-canvas text-slate-200">
-        {/* Stationary giveaway ticker — site-wide on SitesInc's own pages,
-            hidden on client sites by HideOnClientSite (Tony, 2026-11-27). */}
-        <SitesincTicker />
         {/* Standalone email capture visible on every public page, outside
             the widget (Tony, 2026-12-11 corrected spec). HideOnClientSite
             keeps it off /app, client previews, and client domains. */}
         <HideOnClientSite>
           <SitewideEmailCapture />
-          <GiveawaySignupTab />
         </HideOnClientSite>
         {children}
         {/* Email+phone engagement widget on every public page; its own
