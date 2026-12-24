@@ -30,7 +30,7 @@ export const RETIRED_OFFER_PATTERNS: RegExp[] = [
   /keep-it-earning/i,
   /niche playbooks?/i,
   /check your email for (your )?(delivery|download)/i,
-  /payment successful/i,
+  /payment successful/i,\n  /pay in full through stripe/i,
   /start(ing)? at \$/i,
   /from \$1,?995/i,
   /\bstarting price\b/i,
