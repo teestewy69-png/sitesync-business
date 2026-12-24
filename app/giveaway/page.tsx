@@ -62,7 +62,7 @@ export default function GiveawayPage() {
     "@id": `${LOCATIONS_ORIGIN}/giveaway#webpage`,
     url: `${LOCATIONS_ORIGIN}/giveaway`,
     name: title,
-    description,
+    description: description(),
     isPartOf: { "@id": `${LOCATIONS_ORIGIN}/#website` },
     about: { "@id": `${LOCATIONS_ORIGIN}/#organization` },
   };
