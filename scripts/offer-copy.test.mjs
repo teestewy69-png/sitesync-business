@@ -93,7 +93,8 @@ test("middleware: paused SiteFlow routes 404 and ?ref= does nothing", async () =
     for (const p of ["/api/stripe/webhook", "/api/checkout", "/api/factory/siteflow"]) {
       assert.equal((await hit(`https://sitesinc.co${p}`, "POST")).status, 404, p);
     }
-    const checkout = await hit("https://sitesinc.co/checkout");\n    assert.equal(checkout.headers.get("x-middleware-next"), "1", "/checkout remains public for website Payment Links");\n    const ref = await hit("https://sitesinc.co/?ref=jane");
+    const checkout = await hit("https://sitesinc.co/checkout");
+    assert.equal(checkout.headers.get("x-middleware-next"), "1", "/checkout remains public for website Payment Links");\n    const ref = await hit("https://sitesinc.co/?ref=jane");
     assert.notEqual(ref.status, 307);
     assert.equal(ref.headers.get("location"), null);
     assert.equal(ref.headers.get("x-middleware-next"), "1");
@@ -140,7 +141,9 @@ test("shop removed: pages, components, inquiry form, /api/products, /api/inquiry
     assert.equal(existsSync(path.join(ROOT, rel)), false, rel);
   }
   const blob = readFileSync(path.join(ROOT, "data/products.ts"), "utf8");
-  for (const retired of ["financial-consulting", "gold-filled-jewelry"]) {\n    assert.equal(products.getCatalogEntry(retired), undefined, retired);\n  }
+  for (const retired of ["financial-consulting", "gold-filled-jewelry"]) {
+    assert.equal(products.getCatalogEntry(retired), undefined, retired);
+  }
   for (const slug of SHOP_ITEMS) assert.equal(products.getCatalogEntry(slug), undefined, slug);
   // Public catalog includes listed ebooks plus monitoring; unlisted drafts remain hidden.
   const publicSlugs = products.getPublicProducts().map((p) => p.slug);
