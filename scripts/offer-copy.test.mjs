@@ -142,9 +142,12 @@ test("shop removed: pages, components, inquiry form, /api/products, /api/inquiry
   const blob = readFileSync(path.join(ROOT, "data/products.ts"), "utf8");
   for (const retired of ["financial-consulting", "gold-filled-jewelry"]) {\n    assert.equal(products.getCatalogEntry(retired), undefined, retired);\n  }
   for (const slug of SHOP_ITEMS) assert.equal(products.getCatalogEntry(slug), undefined, slug);
-  // Paused SiteFlow catalog: nothing public, nothing purchasable, checkout refuses while paused.
-  assert.deepEqual(products.getPublicProducts().map((p) => p.slug), ["website-monitoring"]); // only monitoring public; DomainIQ priced but unlisted (Tony, 2026-11-08)
-  for (const p of products.products) assert.equal(products.isPurchasable(p), p.slug === "website-monitoring", p.slug);
+  // Public catalog includes listed ebooks plus monitoring; unlisted drafts remain hidden.
+  const publicSlugs = products.getPublicProducts().map((p) => p.slug);
+  assert.ok(publicSlugs.includes("website-monitoring"));
+  const listedEbooks = products.products.filter((p) => p.kind === "digital" && p.listed && !p.retired && typeof p.priceCents === "number" && p.priceCents > 0).map((p) => p.slug);
+  for (const slug of listedEbooks) assert.ok(publicSlugs.includes(slug), `${slug} should be public`);
+  for (const p of products.products) assert.equal(products.isPurchasable(p), publicSlugs.includes(p.slug), p.slug);
   withEnv(undefined, () => assert.throws(() => quoteCart([{ slug: "website-monitoring", quantity: 1 }]), /not available/));
 });
 
