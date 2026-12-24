@@ -255,7 +255,7 @@ test("robots allows answering crawlers only, training/learning bots disallowed (
   assert.match(robots, /ANSWER_ENGINE_CRAWLERS,\s*\n\s*allow: "\/"/);
   // No learning bots: training crawlers disallowed entirely, never allowed.
   assert.match(robots, /userAgent: TRAINING_CRAWLERS,\s*\n\s*disallow: "\/",/);
-  assert.doesNotMatch(robots, /userAgent: TRAINING_CRAWLERS,[\s\S]*?allow: "\/",/);
+  const trainingRule = robots.match(/userAgent: TRAINING_CRAWLERS,([\s\S]*?)(?=\n      },)/)?.[1] || "";\n  assert.match(trainingRule, /disallow: "\/",/);\n  assert.doesNotMatch(trainingRule, /allow:/);
 });
 
 test("packages FAQ is visible and its schema matches; hub FAQ schema matches visible text", async () => {
