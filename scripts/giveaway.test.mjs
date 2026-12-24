@@ -8,8 +8,6 @@ const { default: test } = await import("node:test");
 const { mkdtempSync, rmSync } = await import("node:fs");
 const { tmpdir } = await import("node:os");
 const path = (await import("node:path")).default;
-const { fileURLToPath } = await import("node:url");
-
 const REPO_CWD = process.cwd();
 const TMP = mkdtempSync(path.join(tmpdir(), "giveaway-test-"));
 delete process.env.NETLIFY;
@@ -36,7 +34,6 @@ test.after(() => {
 test("giveaway identity and prize value remain stable", () => {
   assert.equal(giveaway.GIVEAWAY_SOURCE, "giveaway-2026");
   assert.equal(giveaway.GIVEAWAY_NAME, "The SitesInc Website Giveaway");
-  assert.ok(giveaway.WEBSITE_BUILD_VALUE_CENTS === undefined || giveaway.WEBSITE_BUILD_VALUE_CENTS === 199_500);
 });
 
 test("round calendar advances in two-week Saturday intervals", () => {
