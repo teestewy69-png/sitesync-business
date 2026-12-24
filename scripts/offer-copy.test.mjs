@@ -94,7 +94,8 @@ test("middleware: paused SiteFlow routes 404 and ?ref= does nothing", async () =
       assert.equal((await hit(`https://sitesinc.co${p}`, "POST")).status, 404, p);
     }
     const checkout = await hit("https://sitesinc.co/checkout");
-    assert.equal(checkout.headers.get("x-middleware-next"), "1", "/checkout remains public for website Payment Links");\n    const ref = await hit("https://sitesinc.co/?ref=jane");
+    assert.equal(checkout.headers.get("x-middleware-next"), "1", "/checkout remains public for website Payment Links");
+    const ref = await hit("https://sitesinc.co/?ref=jane");
     assert.notEqual(ref.status, 307);
     assert.equal(ref.headers.get("location"), null);
     assert.equal(ref.headers.get("x-middleware-next"), "1");
