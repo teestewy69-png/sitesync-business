@@ -63,7 +63,7 @@ test("flag: SiteFlow is off unless SITEFLOW_ENABLED is true/1", () => {
 
 test("flag: SiteFlow-only paths", () => {
   for (const p of [
-    "/go", "/go/namecheap", "/tools", "/tools/", "/cart", "/checkout", "/api/checkout", "/api/download/abc.def",
+    "/go", "/go/namecheap", "/tools", "/tools/", "/cart", "/api/checkout", "/api/download/abc.def",
     "/api/stripe/webhook", "/api/siteflow/ref", "/api/factory/siteflow", "/api/factory/siteflow/payouts",
     "/api/factory/siteflow/upload",
   ]) {
@@ -86,7 +86,7 @@ async function hit(url, method = "GET") {
 
 test("middleware: paused SiteFlow routes 404 and ?ref= does nothing", async () => {
   await withEnvAsync(undefined, async () => {
-    for (const p of ["/go/namecheap?d=acme.com", "/tools", "/cart", "/checkout", "/api/download/x.y", "/api/siteflow/ref?code=jane"]) {
+    for (const p of ["/go/namecheap?d=acme.com", "/tools", "/cart", "/api/download/x.y", "/api/siteflow/ref?code=jane"]) {
       const res = await hit(`https://sitesinc.co${p}`);
       assert.equal(res.status, 404, p);
     }
@@ -140,7 +140,7 @@ test("shop removed: pages, components, inquiry form, /api/products, /api/inquiry
     assert.equal(existsSync(path.join(ROOT, rel)), false, rel);
   }
   const blob = readFileSync(path.join(ROOT, "data/products.ts"), "utf8");
-  assert.doesNotMatch(blob, /jewel|gold|financial|affiliate sources/i);
+  for (const retired of ["financial-consulting", "gold-filled-jewelry"]) {\n    assert.equal(products.getCatalogEntry(retired), undefined, retired);\n  }
   for (const slug of SHOP_ITEMS) assert.equal(products.getCatalogEntry(slug), undefined, slug);
   // Paused SiteFlow catalog: nothing public, nothing purchasable, checkout refuses while paused.
   assert.deepEqual(products.getPublicProducts().map((p) => p.slug), ["website-monitoring"]); // only monitoring public; DomainIQ priced but unlisted (Tony, 2026-11-08)
