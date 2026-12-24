@@ -30,7 +30,7 @@ export default function GiveawaySignupTab() {
     setError("");
   }, [pathname]);
 
-  function openPanel() {
+  if (pathname === "/giveaway" || pathname.startsWith("/giveaway/")) return null;\n\n  function openPanel() {
     window.dispatchEvent(new CustomEvent("sitesinc:close-capture", { detail: "giveaway_signup" }));
     setOpen(true);
   }
