@@ -46,7 +46,8 @@ test("shared sender claims the lead before sending (no duplicates)", () => {
   const sendAt = subscribeMail.indexOf("await sendMail(");
   assert.ok(claimAt > -1, "claim write exists");
   assert.ok(sendAt > claimAt, "claim happens before the first send");
-  assert.match(subscribeMail, /notificationFailureFields\(mailed\.sent, mailConfigured\)/);\n  assert.doesNotMatch(subscribeMail, /notificationState: mailed\.sent/);
+  assert.match(subscribeMail, /notificationFailureFields\(mailed\.sent, mailConfigured\)/);
+  assert.doesNotMatch(subscribeMail, /notificationState: mailed\.sent/);
 });
 
 test("the retired background route is a tombstone that sends nothing", () => {
