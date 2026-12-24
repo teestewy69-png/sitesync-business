@@ -8,27 +8,31 @@ import { LOCATIONS_ORIGIN } from "@/lib/locations";
 import { OG_IMAGE } from "@/lib/og-image";
 
 const title = "Win a Free Small Business Website | SitesInc";
-const description =
-  "Enter the SitesInc Website Giveaway with your email. Every two weeks, one small business can win a professionally built website valued at $1,995.";
+function description(): string {
+  return `Enter the Sitesinc Website Giveaway with your email. Every two weeks, one small business can win a professionally built website valued at $1,995. Next drawing: ${drawDateText()}.`;
+}
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${LOCATIONS_ORIGIN}/giveaway` },
-  robots: { index: true, follow: true },
-  openGraph: {
+export function generateMetadata(): Metadata {
+  const desc = description();
+  return {
     title,
-    description,
-    url: `${LOCATIONS_ORIGIN}/giveaway`,
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    images: [OG_IMAGE],
-  },
-};
+    description: desc,
+    alternates: { canonical: `${LOCATIONS_ORIGIN}/giveaway` },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title,
+      description: desc,
+      url: `${LOCATIONS_ORIGIN}/giveaway`,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: desc,
+      images: [OG_IMAGE],
+    },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
